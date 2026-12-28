@@ -1,0 +1,256 @@
+{
+  "generatedAt": "2026-12-03T23:59:13.169Z",
+  "sourceVersion": 309,
+  "sagas": 11,
+  "arcs": 38,
+  "mainArcs": 36,
+  "specialArcs": 2,
+  "episodes": 472,
+  "episodesWithSources": 409,
+  "episodesWithoutSources": 63,
+  "sources": 705,
+  "sourcesByQuality": {
+    "1080p": 168,
+    "720p": 427,
+    "480p": 110
+  },
+  "sourcesByVersion": {
+    "sub": 618,
+    "dub": 87
+  },
+  "bySaga": [
+    {
+      "saga": "East Blue",
+      "arcs": 8,
+      "episodes": 38,
+      "sources": 165,
+      "episodesWithoutSources": 0
+    },
+    {
+      "saga": "Arabasta",
+      "arcs": 6,
+      "episodes": 39,
+      "sources": 82,
+      "episodesWithoutSources": 3
+    },
+    {
+      "saga": "Skypiea",
+      "arcs": 2,
+      "episodes": 33,
+      "sources": 68,
+      "episodesWithoutSources": 0
+    },
+    {
+      "saga": "Water 7",
+      "arcs": 4,
+      "episodes": 52,
+      "sources": 73,
+      "episodesWithoutSources": 18
+    },
+    {
+      "saga": "Thriller Bark",
+      "arcs": 1,
+      "episodes": 22,
+      "sources": 22,
+      "episodesWithoutSources": 0
+    },
+    {
+      "saga": "Guerra de Marineford",
+      "arcs": 6,
+      "episodes": 52,
+      "sources": 65,
+      "episodesWithoutSources": 0
+    },
+    {
+      "saga": "Isla Gyojin",
+      "arcs": 2,
+      "episodes": 27,
+      "sources": 36,
+      "episodesWithoutSources": 0
+    },
+    {
+      "saga": "Dressrosa",
+      "arcs": 2,
+      "episodes": 70,
+      "sources": 70,
+      "episodesWithoutSources": 0
+    },
+    {
+      "saga": "Yonko",
+      "arcs": 4,
+      "episodes": 115,
+      "sources": 121,
+      "episodesWithoutSources": 19
+    },
+    {
+      "saga": "Saga Final",
+      "arcs": 1,
+      "episodes": 22,
+      "sources": 0,
+      "episodesWithoutSources": 22
+    },
+    {
+      "saga": "Especiales",
+      "arcs": 2,
+      "episodes": 2,
+      "sources": 3,
+      "episodesWithoutSources": 1
+    }
+  ],
+  "missingSpanish": [
+    "little-garden-05",
+    "drum-island-04",
+    "drum-island-05",
+    "long-ring-long-land-01",
+    "water-seven-06",
+    "water-seven-07",
+    "water-seven-08",
+    "water-seven-09",
+    "water-seven-10",
+    "water-seven-11",
+    "water-seven-12",
+    "water-seven-13",
+    "water-seven-14",
+    "water-seven-15",
+    "water-seven-16",
+    "water-seven-17",
+    "water-seven-18",
+    "water-seven-19",
+    "water-seven-20",
+    "post-enies-lobby-05",
+    "post-enies-lobby-06",
+    "wano-45",
+    "wano-46",
+    "wano-47",
+    "wano-48",
+    "wano-49",
+    "wano-50",
+    "wano-51",
+    "wano-52",
+    "wano-53",
+    "wano-54",
+    "wano-55",
+    "wano-56",
+    "wano-57",
+    "wano-58",
+    "wano-59",
+    "wano-60",
+    "wano-61",
+    "wano-62",
+    "wano-63",
+    "egghead-01",
+    "egghead-02",
+    "egghead-03",
+    "egghead-04",
+    "egghead-05",
+    "egghead-06",
+    "egghead-07",
+    "egghead-08",
+    "egghead-09",
+    "egghead-10",
+    "egghead-11",
+    "egghead-12",
+    "egghead-13",
+    "egghead-14",
+    "egghead-15",
+    "egghead-16",
+    "egghead-17",
+    "egghead-18",
+    "egghead-19",
+    "egghead-20",
+    "egghead-21",
+    "egghead-22",
+    "one-piece-fan-letter-01"
+  ],
+  "coverKeysUsed": [
+    "ARABASTA",
+    "CAKE",
+    "DRUM",
+    "Dressrosa",
+    "EASTBLUE",
+    "GYOJIN",
+    "MARINEFORD",
+    "PUNK",
+    "SKYPIEA",
+    "THRILLER",
+    "WANO",
+    "WATER7",
+    "ZOU"
+  ],
+  "firstEpisode": {
+    "episodeKey": "romance-dawn-01",
+    "number": 1,
+    "title": "El amanecer de la aventura",
+    "description": "Influenciado por un pirata llamado Shanks el Pelirrojo que porta un sombrero de paja, un entusiasta niño llamado Monkey D. Luffy sueña con algún día convertirse en el Rey de los Piratas.",
+    "durationSeconds": 1077,
+    "available": true,
+    "sources": [
+      {
+        "provider": "pixeldrain",
+        "fileId": "jjAv2tAf",
+        "url": "https://pixeldrain.com/api/file/jjAv2tAf",
+        "quality": "1080p",
+        "audioLang": "ja",
+        "subtitleLang": "es-LatAm",
+        "version": "sub",
+        "versionLabel": "Sub ES",
+        "priority": 0
+      },
+      {
+        "provider": "pixeldrain",
+        "fileId": "Nuoa1Epd",
+        "url": "https://pixeldrain.com/api/file/Nuoa1Epd",
+        "quality": "720p",
+        "audioLang": "ja",
+        "subtitleLang": "es-LatAm",
+        "version": "sub",
+        "versionLabel": "Sub ES",
+        "priority": 1
+      },
+      {
+        "provider": "pixeldrain",
+        "fileId": "P7NGVH69",
+        "url": "https://pixeldrain.com/api/file/P7NGVH69",
+        "quality": "480p",
+        "audioLang": "ja",
+        "subtitleLang": "es-LatAm",
+        "version": "sub",
+        "versionLabel": "Sub ES",
+        "priority": 2
+      },
+      {
+        "provider": "pixeldrain",
+        "fileId": "ytYtnpGd",
+        "url": "https://pixeldrain.com/api/file/ytYtnpGd",
+        "quality": "1080p",
+        "audioLang": "es",
+        "subtitleLang": null,
+        "version": "dub",
+        "versionLabel": "Dub ES",
+        "priority": 3
+      },
+      {
+        "provider": "pixeldrain",
+        "fileId": "sdqVFuzz",
+        "url": "https://pixeldrain.com/api/file/sdqVFuzz",
+        "quality": "720p",
+        "audioLang": "es",
+        "subtitleLang": null,
+        "version": "dub",
+        "versionLabel": "Dub ES",
+        "priority": 4
+      },
+      {
+        "provider": "pixeldrain",
+        "fileId": "Ap7G4Y2u",
+        "url": "https://pixeldrain.com/api/file/Ap7G4Y2u",
+        "quality": "480p",
+        "audioLang": "es",
+        "subtitleLang": null,
+        "version": "dub",
+        "versionLabel": "Dub ES",
+        "priority": 5
+      }
+    ]
+  }
+}

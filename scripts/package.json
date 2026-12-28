@@ -1,0 +1,14 @@
+{
+  "name": "nakama-catalog-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "extract": "node extract-catalog.js",
+    "sync-catalog": "node sync-catalog.js",
+    "publish-catalog": "node --env-file=.env publish-catalog.js"
+  },
+  "dependencies": {
+    "aws4fetch": "^1.0.20",
+    "cheerio": "^1.0.0"
+  }
+}

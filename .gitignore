@@ -1,0 +1,36 @@
+# Dependencias
+node_modules/
+server/node_modules/
+scripts/node_modules/
+
+# Secretos y configuración local
+.env
+**/.env
+*.local
+android/local.properties
+
+# Caché de datos
+data/cache/
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/.idea/
+android/keystore.properties
+android/keystore/
+*.iml
+*.keystore
+*.jks
+!android/keystore/README.md
+
+# Builds
+dist/*
+!dist/README.md
+*.apk
+*.aab
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log

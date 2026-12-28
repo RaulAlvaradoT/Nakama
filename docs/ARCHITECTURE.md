@@ -1,0 +1,160 @@
+# Arquitectura de Nakama
+
+## Vista general
+
+```text
+Android (Kotlin / Jetpack Compose)
+  MainActivity
+    └─ NakamaTheme
+       └─ NakamaRoot
+          ├─ Selector y editor de perfiles
+          └─ NavHost
+             ├─ home
+             ├─ saga/{slug}
+             ├─ arc/{slug}
+             ├─ player/{key}
+             ├─ search
+             ├─ settings
+             └─ admin
+
+Backend (Node / Express) en Railway
+  ├─ API /api/v1/*
+  └─ PostgreSQL: sagas -> arcs -> episodes -> sources
+
+Cloudflare R2
+  ├─ catalog.json / version.json
+  └─ Portadas/{KEY}.webp y Portadas/1920/{KEY}.webp
+
+GitHub Releases
+  └─ Nakama-<versión>.apk (actualizaciones en la app)
+```
+
+## Android
+
+### Organización del código
+
+```text
+data/
+  Models.kt              DTOs de la API y de GitHub
+  NakamaApi.kt           Interfaz Retrofit y ApiClient
+  CatalogExtensions.kt   Helpers de catálogo, portadas y conteos
+  CatalogRepository.kt   Carga local + catálogo estático en R2
+  CoverPreloader.kt      Precarga de portadas en caché de disco
+  ProfileStore.kt        Preferencias y caché de perfiles
+  ProgressRepository.kt  Room + sincronización de progreso
+  ServerStatusRepository.kt  Comprobación manual de /health
+  UpdateRepository.kt    Comprobación, descarga e instalación de APK
+ui/
+  NakamaRoot.kt          Navegación principal
+  NakamaViewModel.kt     Estado de la aplicación
+  HomeScreen.kt / SagaScreen.kt / ArcScreen.kt
+  PlayerScreen.kt        Reproductor y controles
+  PlayerSeaSlider.kt     Barra del mar
+  SourceChip.kt          Selector de fuente
+  SettingsScreen.kt      Ajustes, sincronización y actualizaciones
+  Components.kt          Navegación, botones y avisos
+  CoverComponents.kt     Portadas y placeholders
+  ProfileComponents.kt   Avatares de perfil
+```
+
+### Entrada y navegación
+
+- `MainActivity` detecta TV o móvil con `UiModeManager`/Leanback y aplica edge-to-edge.
+- `NakamaRoot` mantiene el `NavHost` y el estado de edición de perfiles.
+- Al arrancar se cargan primero los perfiles cacheados y el último perfil usado; si no hay, se muestra el selector.
+- Las rutas usan Navigation Compose. El reproductor es una ruta independiente por `episodeKey`.
+- `NavigationGate` evita dobles navegaciones por pulsaciones rápidas en TV.
+
+### Estado y persistencia
+
+`NakamaViewModel` expone un único `UiState` con catálogo, perfiles, progreso, estado del servidor y estado de actualizaciones.
+
+- **DataStore** (`ProfileStore`): último perfil, calidad, subtítulos, caché de perfiles y última sincronización.
+- **Room** (`ProgressEntity`): progreso local por perfil y episodio con marca `dirty`.
+- **Archivo** (`filesDir/catalog.json`): último catálogo remoto.
+- **Asset** (`assets/catalog.seed.json`): catálogo offline inicial.
+- **Coil** (`cacheDir/cover_cache`): caché de disco de portadas (128 MB).
+- La sincronización de perfiles y progreso se limita a una vez al día; **Sincronizar ahora** en Ajustes la fuerza.
+
+### Catálogo
+
+- `CatalogRepository` lee primero el catálogo local y comprueba `version.json` en R2. Solo descarga `catalog.json` si cambió la versión y es más nuevo que el local.
+- Si R2 falla, se usa la API de Railway. **Actualizar catálogo** siempre consulta la API para traer cambios del editor al instante.
+- Las portadas se resuelven con `coverFor(large)` a partir de `coverKey` y `R2_BASE_URL`, añadiendo `?v=<versión>` para invalidar cachés.
+- `CoverPreloader` precarga las portadas de tarjeta.
+- `scripts/publish-catalog.js` publica la copia estática en R2.
+
+### Perfiles
+
+- `ProfileDto` contiene `slug`, `displayName`, `avatarKey` y `color`.
+- `ProfileAvatarKeys` incluye el avatar inicial y 20 personajes.
+- El editor permite crear, renombrar, cambiar avatar y eliminar con confirmación.
+- El backend genera un slug único y asigna color automáticamente.
+
+### Inicio, sagas y arcos
+
+- Inicio: hero a sangre, 3 columnas de sagas en TV, 2 en móvil horizontal y 1 en móvil vertical.
+- Sagas: portada a sangre hasta arriba, botón de volver flotante y cuadrícula de arcos.
+- Arcos en TV/landscape: lista de episodios a la izquierda y detalle con portada y sinopsis a la derecha.
+- Arcos en móvil vertical: detalle, sinopsis y lista de episodios en un solo scroll.
+
+### Reproductor
+
+`PlayerScreen` usa ExoPlayer/Media3:
+
+- Muestra la portada del arco hasta el primer frame.
+- OK = pausa/play; al reanudar se ocultan controles y degradado al instante.
+- Izquierda/derecha = salto acumulativo de 10 s; mantener = salto continuo.
+- Opciones del mando en TV cambia la fuente; en móvil el chip abre la lista.
+- Barra de progreso con olas y barco; en móvil, toques simples/múltiples controlan UI y saltos.
+- La orientación horizontal se mantiene al pasar al siguiente episodio.
+
+### Actualizaciones integradas
+
+- `UpdateRepository` consulta `GET https://api.github.com/repos/RaulAlvaradoT/Nakama/releases/latest`.
+- Compara la etiqueta de la release (`vX.Y.Z`) con `BuildConfig.VERSION_NAME`.
+- Descarga el APK del asset de la release a `filesDir/updates`, valida que el paquete sea Nakama y que tenga un `versionCode` mayor.
+- Abre el instalador de Android mediante `FileProvider`; si falta el permiso de instalación de apps desconocidas, abre los ajustes correspondientes.
+- La sección **Ajustes > Actualizaciones** muestra la versión instalada, busca novedades, descarga con progreso y lanza la instalación.
+- El repositorio debe ser público para que GitHub Releases se pueda descargar sin credenciales.
+
+## Backend
+
+- `src/index.js`: middlewares, rate limit, rutas y arranque.
+- `src/routes/catalog.js`: catálogo y versión.
+- `src/routes/profiles.js`: CRUD de perfiles.
+- `src/routes/progress.js`: progreso y borrado.
+- `src/routes/admin.js`: login con PIN, episodios, fuentes y portadas.
+- `src/catalog.js`: consultas SQL, agrupación y caché por versión.
+- `src/seed.js`: importa `data/catalog.seed.json` si la base está vacía.
+
+### Base de datos
+
+Tablas: `sagas`, `arcs`, `episodes`, `sources`, `profiles`, `progress`, `settings`.
+
+- `episodes.episode_key` es único y se usa en la app y en `progress`.
+- `sources` tiene `UNIQUE(episode_id, version, quality)`.
+- `progress` usa `(profile_id, episode_key)` como PK y `ON DELETE CASCADE` al borrar un perfil.
+- `settings` guarda la versión del catálogo y el hash del PIN.
+
+### Catálogo y portadas
+
+- El catálogo de la API se cachea en memoria por `version`; los cambios del editor o de portadas llaman a `touchCatalog()`.
+- `coverKey` genera `Portadas/{KEY}.webp` y `Portadas/1920/{KEY}.webp` en R2.
+- Si no hay portada, la app muestra un fondo genérico con “ONE PACE”.
+
+## Recursos y costos
+
+- La app no pide el catálogo a Railway al arrancar: usa R2 y el catálogo local.
+- Las portadas se sirven desde R2 y quedan en la caché de disco de Coil.
+- El catálogo y los perfiles se sincronizan como máximo una vez al día; las acciones manuales de Ajustes fuerza la sincronización.
+- Railway tiene `sleepApplication` activado: se duerme entre 5 y 10 minutos después del último tráfico de salida.
+- `watchPatterns` de Railway solo incluye `server/**`, `data/catalog.seed.json`, `Dockerfile` y `.dockerignore`; los cambios de Android o documentación no redeployan la API.
+- **Ajustes > Servidor** permite comprobar `/health` bajo demanda sin sondeo automático.
+
+## Límites
+
+- No hay autenticación de usuario final; la app envía la clave `X-Nakama-Key` para escribir perfiles y progreso.
+- El editor está protegido por PIN; el PIN no se guarda en el repositorio.
+- La app no aloja vídeos: enlaza fuentes públicas de One Pace.
+- Los perfiles y el progreso son compartidos por todos los dispositivos que usan la misma API.

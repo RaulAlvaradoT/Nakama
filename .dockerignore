@@ -1,0 +1,20 @@
+# El contenedor solo necesita server/ y data/catalog.seed.json
+android
+assets
+docs
+dist
+node_modules
+server/node_modules
+scripts/node_modules
+scripts
+*.apk
+*.aab
+.git
+.gitignore
+.env
+**/.env
+data/cache
+*.keystore
+*.jks
+*.iml
+.idea

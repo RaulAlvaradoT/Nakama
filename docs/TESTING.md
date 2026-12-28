@@ -1,0 +1,95 @@
+# Pruebas manuales
+
+## Arranque y perfiles
+
+- [ ] Al abrir la app, entra directamente al último perfil usado.
+- [ ] Si no hay último perfil, aparece el selector.
+- [ ] Crear perfil con nombre libre y foto.
+- [ ] Editar nombre y foto de un perfil.
+- [ ] Eliminar perfil (pide confirmación y borra su progreso).
+- [ ] El perfil de última sesión se marca con borde y ✓.
+- [ ] Al cambiar de perfil, el progreso mostrado corresponde al perfil.
+
+## Inicio
+
+- [ ] Hero completo al entrar.
+- [ ] TV: foco inicial en Reanudar/Ver saga.
+- [ ] TV: 3 columnas de sagas.
+- [ ] Móvil vertical: 1 columna.
+- [ ] Móvil horizontal: 2 columnas.
+- [ ] Título y conteo de saga en la misma fila.
+- [ ] “1 arco” y “1 episodio” en singular.
+- [ ] Al enfocar Perfil, Ajustes, Reanudar o Ver arco desde abajo, vuelve al hero.
+- [ ] Al bajar a las sagas, el hero se desplaza y aparecen más filas.
+
+## Sagas
+
+- [ ] Hero de saga llega hasta arriba y a los bordes.
+- [ ] No aparece barra superior con el nombre de la saga; solo el botón de volver.
+- [ ] TV: 3 columnas de arcos.
+- [ ] Móvil vertical: 1 columna.
+- [ ] Móvil horizontal: 2 columnas.
+- [ ] Los arcos sin portada muestran el fondo genérico.
+
+## Arcos
+
+- [ ] TV/landscape: lista de episodios a la izquierda; portada, detalle y sinopsis a la derecha.
+- [ ] La imagen del arco está arriba y la sinopsis se ve sin cortarse.
+- [ ] Móvil vertical: detalle, sinopsis y después “EPISODIOS” y la lista.
+- [ ] Al mover el foco por la lista cambia el episodio mostrado.
+- [ ] En TV, OK sobre un episodio lo reproduce.
+- [ ] En móvil, tocar un episodio lo reproduce.
+- [ ] Episodios sin fuente muestran “Próximamente” y no reproducen.
+
+## Reproductor
+
+- [ ] Al abrir un capítulo se ve solo la portada del arco y “Cargando...”, sin controles.
+- [ ] Al aparecer el primer frame se muestran los controles.
+- [ ] OK hace pausa/play; no sale del reproductor.
+- [ ] Botón Atrás sale del reproductor.
+- [ ] Al reanudar después de una pausa, los controles y el degradado desaparecen al instante y los subtítulos quedan visibles.
+- [ ] Opciones del mando en TV cambia idioma/calidad sin abrir menú.
+- [ ] En móvil, el chip superior abre la lista de fuentes y se queda hasta elegir.
+- [ ] La barra del mar tiene olas y el barco está arriba de la barra.
+- [ ] Mantener izquierda/derecha avanza/retrocede de forma continua.
+- [ ] Salto acumulativo: +10 seg, +30 seg, +1 min 30 seg.
+- [ ] La barra y el tiempo se actualizan antes de que el vídeo termine de cargar.
+- [ ] Móvil: 1 toque muestra/oculta UI; 2 toques ±10 s; 3 toques ±20 s.
+- [ ] Siguiente episodio en móvil sigue en horizontal.
+
+## Ajustes
+
+- [ ] “Actualizar catálogo” muestra “Actualizando…” y un mensaje posterior.
+- [ ] “Sincronizar ahora” muestra “Sincronizando…” y luego “Sincronizado” (o el error de conexión).
+- [ ] “Limpiar progreso” pide confirmación y borra el progreso del perfil.
+- [ ] El editor de enlaces abre con PIN.
+- [ ] El botón Buscar sigue disponible desde Ajustes.
+
+## Actualizaciones
+
+- [ ] Ajustes > Actualizaciones muestra la versión instalada.
+- [ ] “Buscar actualización” responde “Ya tienes la última versión” cuando no hay una release nueva.
+- [ ] Con una release nueva publicada, muestra la versión disponible y el botón “Instalar”.
+- [ ] La descarga muestra el porcentaje y la barra de progreso.
+- [ ] Al terminar la descarga se abre el instalador de Android.
+- [ ] Si el permiso de apps desconocidas no está activo, la app abre los ajustes correspondientes y permite reintentar.
+- [ ] Tras instalar, la app se reinicia con la versión nueva.
+
+## Caché y servidor
+
+- [ ] La app abre con el último perfil aunque Railway esté dormido.
+- [ ] La segunda visita a una saga o arco muestra las portadas casi al instante.
+- [ ] Al cambiar una portada y actualizar el catálogo, la nueva imagen aparece sin borrar datos de la app.
+- [ ] El catálogo se carga desde R2 al arrancar.
+- [ ] “Actualizar catálogo” consulta la API y trae cambios del editor al instante.
+- [ ] Ajustes > Servidor > “Comprobar” muestra “Activo” y el tiempo de respuesta.
+- [ ] El indicador permanece en “Sin comprobar” hasta pulsar el botón.
+- [ ] Tras 5–10 minutos sin uso, Railway se duerme y la siguiente petición tarda más o despierta el servicio.
+
+## TV y móvil
+
+- [ ] El banner e icono de la app se ven correctamente en el launcher de TV.
+- [ ] El foco se ve claramente en tarjetas, botones y episodios.
+- [ ] No hay dobles activaciones al navegar rápido.
+- [ ] La app no se queda atascada al cambiar entre pantallas.
+- [ ] La interfaz táctil responde en móvil.

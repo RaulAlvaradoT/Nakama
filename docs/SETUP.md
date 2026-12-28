@@ -1,0 +1,206 @@
+# Puesta en marcha
+
+## Requisitos
+
+- Windows 10/11, Linux o macOS.
+- JDK 21.
+- Android SDK 35 con `platform-tools` y `build-tools`.
+- Node.js 20 o superior.
+- Cuenta de Railway y Cloudflare R2 para producción.
+- Opcional: Android TV / Fire TV o móvil con depuración ADB.
+
+## Estructura local
+
+```text
+android/        App Android
+server/         API Express
+scripts/        Extracción y publicación del catálogo
+data/           Catálogo semilla
+assets/source/  Arte fuente
+docs/           Documentación
+dist/           APK de release local (ignorado por Git)
+```
+
+## Backend local
+
+```bash
+cd server
+cp .env.example .env
+npm install
+npm run seed
+npm run dev
+```
+
+`npm run seed` importa `data/catalog.seed.json` si la base está vacía. Para forzar una recarga:
+
+```env
+SEED_FORCE=true
+SEED_ON_START=true
+```
+
+Variables principales (`server/.env`):
+
+| Variable | Uso |
+|---|---|
+| `DATABASE_URL` | PostgreSQL |
+| `PGSSL` | `true` si el proveedor exige SSL |
+| `JWT_SECRET` | Firma de tokens de administrador (32+ caracteres) |
+| `NAKAMA_KEY` | Clave que envía la app para escribir perfiles y progreso |
+| `ADMIN_PIN` | PIN inicial del editor |
+| `R2_PUBLIC_URL` | Base pública de portadas y catálogo |
+| `COVER_LARGE_BASE` | Base opcional de portadas 1920 |
+| `SEED_ON_START` | Sembrar al arrancar |
+| `SEED_FORCE` | Forzar seed |
+| `PORT` | Puerto local |
+
+Endpoints: ver [API.md](API.md).
+
+## Catálogo
+
+Después de regenerar el catálogo:
+
+```bash
+cd scripts
+npm install
+npm run extract
+npm run sync-catalog
+```
+
+Para publicar la copia estática que lee la app al arrancar:
+
+```bash
+cd scripts
+cp .env.example .env
+# Rellena R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_KEY y R2_BUCKET
+npm run publish-catalog
+```
+
+El token de R2 necesita permiso **Object Read & Write** sobre el bucket.
+
+## Android
+
+Requisitos:
+
+- JDK 21.
+- `android/local.properties` con:
+
+```properties
+sdk.dir=C:\\ruta\\al\\Android\\Sdk
+NAKAMA_KEY=nk_...
+```
+
+`NAKAMA_KEY` no se versiona. Se inyecta en `BuildConfig` al compilar y debe coincidir con la variable `NAKAMA_KEY` del backend. Sin ella la app puede leer el catálogo, pero no escribir perfiles ni progreso.
+
+- `android/keystore.properties` + `android/keystore/nakama-release.jks` para firmar releases.
+
+Build de depuración:
+
+```bash
+cd android
+./gradlew assembleDebug
+```
+
+Build release firmado:
+
+```bash
+cd android
+./gradlew assembleRelease
+```
+
+APK generado:
+
+```text
+android/app/build/outputs/apk/release/app-release.apk
+```
+
+Instalación por ADB:
+
+```bash
+adb install -r android/app/build/outputs/apk/release/app-release.apk
+```
+
+La app apunta a la API de producción y a R2 desde `android/app/build.gradle.kts`. Si cambias de backend, actualiza `API_BASE_URL`, `NAKAMA_KEY` y `R2_BASE_URL`.
+
+## Firma
+
+La release usa una keystore local:
+
+```text
+android/keystore.properties
+android/keystore/nakama-release.jks
+```
+
+No están en Git. **No las borres**: sin la misma firma Android rechazará las actualizaciones sobre la app instalada. Si cambias de máquina, restaura ambos archivos.
+
+## Publicar una versión
+
+1. Sube `versionCode` y `versionName` en `android/app/build.gradle.kts`.
+2. Compila el release firmado.
+3. Copia el APK a `dist/Nakama-<versión>.apk`.
+4. Crea una release en GitHub con etiqueta `v<versión>` y adjunta el APK como asset:
+
+```bash
+gh release create v1.1.0 dist/Nakama-1.1.0.apk \
+  --repo RaulAlvaradoT/Nakama \
+  --title "Nakama 1.1.0" \
+  --notes "Notas de la versión"
+```
+
+La app consulta la última release publicada en GitHub y ofrece instalar el APK cuando la etiqueta es mayor que la versión instalada. El asset debe ser un `.apk` y el repositorio debe ser público.
+
+## Railway
+
+- Proyecto: `Nakama`.
+- Servicio API: `api`.
+- Base de datos: `Postgres`.
+- Auto-deploy desde `main` del repositorio `RaulAlvaradoT/Nakama`.
+- Variables: las mismas de `server/.env.example` con valores reales.
+- `sleepApplication` activado: el servicio se duerme entre 5 y 10 minutos después del último tráfico de salida.
+- La primera petición tras dormir puede tardar unos segundos o devolver un `502` inicial.
+- `watchPatterns` limitado a `server/**`, `data/catalog.seed.json`, `Dockerfile` y `.dockerignore`: los cambios solo de Android o docs no redeployan la API.
+- El catálogo se sirve cacheado por versión; los cambios de portadas o editor llaman a `touchCatalog()`.
+
+## Cloudflare R2
+
+- Bucket `onepace-portadas`, dominio público de lectura configurado en `R2_PUBLIC_URL`.
+- Catálogo estático: `catalog.json` y `version.json` en la raíz del bucket.
+- Portadas normales: `Portadas/<KEY>.webp` (800×450).
+- Portadas grandes: `Portadas/1920/<KEY>.webp` (1920×1080).
+- Las portadas se cachean en el dispositivo; la URL incluye `?v=<versión>` para invalidar la caché.
+- Para reemplazar una portada:
+  1. Convierte el arte fuente a 1920×1080 y 800×450 en WebP.
+  2. Súbelo a las dos rutas.
+  3. Asigna el `coverKey` con los endpoints de [API.md](API.md).
+  4. La app detectará la nueva versión del catálogo.
+
+## Problemas frecuentes
+
+### Gradle no puede borrar `app/build`
+
+Un daemon o la sincronización de archivos tienen archivos abiertos.
+
+```powershell
+cd android
+.\gradlew.bat --stop
+Start-Sleep -Seconds 2
+Remove-Item -Recurse -Force app\build
+.\gradlew.bat assembleRelease
+```
+
+### `adb devices` no muestra el dispositivo
+
+- Activa la depuración ADB en el dispositivo.
+- Acepta la huella RSA.
+- Prueba `adb kill-server; adb start-server`.
+
+### La app no actualiza portadas
+
+- Comprueba que R2 es pública en la ruta exacta.
+- Comprueba que el `coverKey` se asignó en la base.
+- Reinicia la app o borra la caché del catálogo (`filesDir/catalog.json`).
+
+### La app no encuentra actualizaciones
+
+- Comprueba que la release está publicada (no en borrador) y que el repositorio es público.
+- Verifica que la etiqueta tenga formato `vX.Y.Z` y que incluya un asset `.apk`.
+- La release debe ser la última publicada en GitHub.
