@@ -80,6 +80,20 @@
 - [ ] “Volver a modo amigos” oculta las portadas y recupera los perfiles locales.
 - [ ] El modo elegido se conserva al cerrar y abrir la app.
 
+## Cast
+
+- [ ] En móvil, el reproductor muestra el botón de cast en la barra superior.
+- [ ] En TV no aparece el botón de cast.
+- [ ] Al pulsar cast en móvil se abre el selector con secciones “Fire TV / Android TV con Nakama” y “Chromecast / Google TV”.
+- [ ] Con Nakama abierto en el Fire TV y la misma WiFi, el Fire TV aparece en la lista.
+- [ ] Al elegir el Fire TV, el episodio se reproduce allí en la misma fuente y minuto y el móvil muestra el mando remoto.
+- [ ] El mando remoto permite pausar, reanudar, retroceder/avanzar 10 s, siguiente episodio y detener.
+- [ ] Al detener o salir del reproductor en el móvil, el Fire TV deja de recibir el cast.
+- [ ] Si el Fire TV sale del reproductor, el móvil detecta el fin de la sesión.
+- [ ] Con un Chromecast/Google TV disponible, aparece en la sección Google Cast y al elegirlo se conecta y reproduce.
+- [ ] Si no hay Chromecast, la sección Google Cast no rompe la app.
+- [ ] En Fire TV no se inicializa Google Cast ni aparece ningún error relacionado.
+
 ## Ajustes
 
 - [ ] “Actualizar catálogo” muestra “Actualizando…” y un mensaje posterior.

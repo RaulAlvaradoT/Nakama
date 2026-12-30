@@ -1,6 +1,7 @@
 package com.raulalvarado.nakama.ui
 
 import android.content.pm.ActivityInfo
+import android.os.Build
 import android.view.KeyEvent as AndroidKeyEvent
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
@@ -28,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -69,11 +71,22 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import com.raulalvarado.nakama.NakamaApplication
 import com.raulalvarado.nakama.R
+import com.raulalvarado.nakama.data.CastDeviceInfo
+import com.raulalvarado.nakama.data.CastMediaRequest
+import com.raulalvarado.nakama.data.CastRoute
+import com.raulalvarado.nakama.data.CastStartEvent
 import com.raulalvarado.nakama.data.EpisodeDto
+import com.raulalvarado.nakama.data.GoogleCastUiState
+import com.raulalvarado.nakama.data.LocalCastClient
+import com.raulalvarado.nakama.data.LocalCastPlaybackState
+import com.raulalvarado.nakama.data.LocalCastServer
+import com.raulalvarado.nakama.data.LocalCastStartRequest
 import com.raulalvarado.nakama.data.SourceDto
 import com.raulalvarado.nakama.data.displayLabel
 import com.raulalvarado.nakama.data.toClockLabel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -91,6 +104,7 @@ fun PlayerScreen(
     onProgress: (Long, Long, Boolean) -> Unit,
     onFlush: () -> Unit,
     nextEpisode: () -> com.raulalvarado.nakama.data.EpisodeRef?,
+    castStart: CastStartEvent? = null,
 ) {
     val context = LocalContext.current
     val sources = remember(episode.episodeKey) {
@@ -121,9 +135,19 @@ fun PlayerScreen(
     var sourceMenuOpen by remember { mutableStateOf(false) }
     var holdJob by remember { mutableStateOf<Job?>(null) }
     var firstFrameRendered by remember(episode.episodeKey) { mutableStateOf(false) }
+    var showCastDialog by remember { mutableStateOf(false) }
+    var localCastDevice by remember { mutableStateOf<CastDeviceInfo?>(null) }
+    var localCastState by remember { mutableStateOf<LocalCastPlaybackState?>(null) }
+    var castMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val focusRequester = remember { FocusRequester() }
     val activity = context.findActivity()
+    val googleCastManager = remember {
+        if (isTv) null else (context.applicationContext as NakamaApplication).container.googleCastManager
+    }
+    val emptyGoogleCastState = remember { MutableStateFlow(GoogleCastUiState()) }
+    val googleCastState by (googleCastManager?.state ?: emptyGoogleCastState).collectAsState()
+    val serverCastState by LocalCastServer.state.collectAsState()
 
     val exoPlayer = remember(episode.episodeKey) {
         ExoPlayer.Builder(context).build().apply {
@@ -145,6 +169,69 @@ fun PlayerScreen(
             showControls = false
             runCatching { focusRequester.requestFocus() }
         }
+    }
+
+    fun sendLocalControl(action: String, positionMs: Long = 0L) {
+        val device = localCastDevice ?: return
+        scope.launch { LocalCastClient.control(device, action, positionMs) }
+    }
+
+    fun startLocalCast(device: CastDeviceInfo) {
+        val source = selectedSource
+        if (source == null) {
+            castMessage = "Este episodio no tiene una fuente disponible"
+            return
+        }
+        showCastDialog = false
+        scope.launch {
+            val request = LocalCastStartRequest(
+                episodeKey = episode.episodeKey,
+                sourceIndex = sourceIndex,
+                positionMs = position,
+                durationMs = duration,
+                title = episode.title,
+                arcTitle = arcTitle,
+                senderName = Build.MODEL,
+            )
+            if (LocalCastClient.start(device, request)) {
+                localCastDevice = device
+                localCastState = LocalCastPlaybackState(
+                    active = true,
+                    episodeKey = episode.episodeKey,
+                    title = episode.title,
+                    arcTitle = arcTitle,
+                    positionMs = position,
+                    durationMs = duration,
+                    isPlaying = true,
+                    sourceIndex = sourceIndex,
+                    senderName = Build.MODEL,
+                )
+                exoPlayer.pause()
+                castMessage = null
+            } else {
+                castMessage = "No se pudo conectar con ${device.name}"
+            }
+        }
+    }
+
+    fun startGoogleCast(route: CastRoute) {
+        val source = selectedSource
+        val manager = googleCastManager
+        if (source == null || manager == null) {
+            castMessage = "No se pudo iniciar la transmisión"
+            return
+        }
+        showCastDialog = false
+        manager.connectAndCast(
+            route.id,
+            CastMediaRequest(
+                url = source.url,
+                title = episode.title,
+                subtitle = arcTitle,
+                positionMs = position,
+            ),
+        )
+        exoPlayer.pause()
     }
 
     fun seekBy(direction: Int, steps: Int = 1) {
@@ -222,19 +309,31 @@ fun PlayerScreen(
             val dur = exoPlayer.duration.coerceAtLeast(0)
             onProgress(pos, dur, ended)
             onFlush()
+            if (isTv && LocalCastServer.state.value.let { it.active && it.episodeKey == episode.episodeKey }) {
+                LocalCastServer.stopSession()
+            }
             exoPlayer.removeListener(listener)
             exoPlayer.release()
         }
     }
 
     LaunchedEffect(episode.episodeKey) {
-        val resume = if (!watched && initialProgressMs > 5_000) initialProgressMs else 0L
-        val source = sources.firstOrNull()
+        val cast = castStart?.takeIf { it.request.episodeKey == episode.episodeKey }
+        val startSourceIndex = (cast?.request?.sourceIndex ?: 0)
+            .coerceIn(0, (sources.size - 1).coerceAtLeast(0))
+        val source = sources.getOrNull(startSourceIndex)
         if (source == null) {
             error = "Este episodio no tiene fuentes disponibles."
             return@LaunchedEffect
         }
-        sourceIndex = 0
+        val resume = when {
+            cast != null -> cast.request.positionMs.coerceAtLeast(0)
+            !watched && initialProgressMs > 5_000 -> initialProgressMs
+            else -> 0L
+        }
+        sourceIndex = startSourceIndex
+        position = resume
+        sliderValue = resume.toFloat()
         firstFrameRendered = false
         exoPlayer.setMediaItem(MediaItem.fromUri(source.url))
         exoPlayer.prepare()
@@ -271,7 +370,79 @@ fun PlayerScreen(
                     lastSaved = now
                 }
             }
+            if (isTv && LocalCastServer.state.value.active) {
+                val current = exoPlayer.currentPosition.coerceAtLeast(0)
+                val total = exoPlayer.duration.takeIf { it > 0 }
+                    ?: (episode.durationSeconds * 1000L)
+                LocalCastServer.updatePlayback(
+                    episodeKey = episode.episodeKey,
+                    title = episode.title,
+                    arcTitle = arcTitle,
+                    positionMs = current,
+                    durationMs = total,
+                    isPlaying = exoPlayer.isPlaying,
+                    sourceIndex = sourceIndex,
+                )
+            }
             delay(1_000)
+        }
+    }
+
+    LaunchedEffect(isTv, serverCastState.active) {
+        if (!isTv || !serverCastState.active) return@LaunchedEffect
+        LocalCastServer.controls.collect { control ->
+            when (control.action) {
+                "play" -> exoPlayer.play()
+                "pause" -> exoPlayer.pause()
+                "seek" -> {
+                    val max = if (duration > 0) duration else Long.MAX_VALUE
+                    val target = control.positionMs.coerceIn(0L, max)
+                    position = target
+                    sliderValue = target.toFloat()
+                    seekUiUntil = System.currentTimeMillis() + 5_000L
+                    exoPlayer.seekTo(target)
+                }
+                "next" -> {
+                    val next = nextEpisode()
+                    if (next != null) {
+                        LocalCastServer.updateEpisode(next.episode.episodeKey)
+                        onNext(next.episode.episodeKey)
+                    }
+                }
+                "stop" -> {
+                    LocalCastServer.stopSession()
+                    onBack()
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(castMessage) {
+        if (castMessage != null) {
+            delay(4_000)
+            castMessage = null
+        }
+    }
+
+    LaunchedEffect(googleCastState.error) {
+        val castError = googleCastState.error ?: return@LaunchedEffect
+        castMessage = castError
+        googleCastManager?.clearError()
+    }
+
+    LaunchedEffect(localCastDevice?.id) {
+        val device = localCastDevice ?: return@LaunchedEffect
+        while (true) {
+            val state = LocalCastClient.playbackState(device)
+            if (state != null) {
+                if (!state.active) {
+                    localCastState = null
+                    localCastDevice = null
+                    break
+                }
+                localCastState = state
+            }
+            delay(600)
         }
     }
 
@@ -334,7 +505,17 @@ fun PlayerScreen(
         }
     }
 
-    BackHandler { onBack() }
+    BackHandler {
+        localCastDevice?.let { device ->
+            scope.launch { LocalCastClient.control(device, "stop") }
+            localCastDevice = null
+            localCastState = null
+        }
+        if (googleCastManager != null && (googleCastState.connecting || googleCastState.connectedDevice != null)) {
+            googleCastManager.stopCast()
+        }
+        onBack()
+    }
 
     Box(
         modifier = Modifier
@@ -566,6 +747,14 @@ fun PlayerScreen(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
+                    if (!isTv) {
+                        TvIconButton(
+                            painter = painterResource(R.drawable.ic_cast),
+                            contentDescription = "Transmitir",
+                            onClick = { showCastDialog = true },
+                            isTv = false,
+                        )
+                    }
                     if (selectedSource != null) {
                         Box {
                             SourceChip(
@@ -684,6 +873,62 @@ fun PlayerScreen(
                     }
                 }
             }
+        }
+
+        if (showCastDialog && !isTv) {
+            CastPickerDialog(
+                googleCastManager = googleCastManager,
+                onDismiss = { showCastDialog = false },
+                onSelectLocal = { startLocalCast(it) },
+                onSelectGoogle = { startGoogleCast(it) },
+            )
+        }
+
+        if (castMessage != null) {
+            Text(
+                text = castMessage ?: "",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 24.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color(0xCC3A0C12))
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
+
+        localCastDevice?.let { device ->
+            LocalCastRemoteOverlay(
+                device = device,
+                state = localCastState,
+                onPlayPause = {
+                    val playing = localCastState?.isPlaying == true
+                    localCastState = localCastState?.copy(isPlaying = !playing)
+                    sendLocalControl(if (playing) "pause" else "play")
+                },
+                onSeekBy = { delta ->
+                    val target = ((localCastState?.positionMs ?: position) + delta).coerceAtLeast(0)
+                    localCastState = localCastState?.copy(positionMs = target)
+                    sendLocalControl("seek", target)
+                },
+                onNext = { sendLocalControl("next") },
+                onStop = {
+                    sendLocalControl("stop")
+                    localCastDevice = null
+                    localCastState = null
+                },
+            )
+        }
+
+        val googleDevice = googleCastState.connectedDevice
+        if (googleCastManager != null && (googleCastState.connecting || googleDevice != null)) {
+            GoogleCastRemoteOverlay(
+                deviceName = googleDevice ?: "Chromecast",
+                connecting = googleCastState.connecting,
+                title = googleCastState.castingTitle,
+                onStop = { googleCastManager.stopCast() },
+            )
         }
     }
 }

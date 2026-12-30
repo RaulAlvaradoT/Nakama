@@ -147,6 +147,11 @@ gh release create v1.1.0 dist/Nakama-1.1.0.apk \
 
 La app consulta la última release publicada en GitHub y ofrece instalar el APK cuando la etiqueta es mayor que la versión instalada. El asset debe ser un `.apk` y el repositorio debe ser público.
 
+## Cast
+
+- **Cast local Nakama:** ambos dispositivos deben estar en la misma WiFi sin aislamiento de clientes y con la app Nakama abierta en el Fire TV/Android TV. La app de TV abre los puertos `47777` (HTTP) y `47778` (descubrimiento UDP).
+- **Google Cast:** usa el receptor por defecto de Google (`CC1AD845`); funciona en Chromecast y Google TV, no en Fire TV. Para formatos no compatibles con el receptor por defecto (MKV, subtítulos embebidos) haría falta un Web Receiver propio.
+
 ## Railway
 
 - Proyecto: `Nakama`.

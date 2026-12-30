@@ -44,6 +44,8 @@ data/
   ProgressRepository.kt  Room + sincronización de progreso
   ServerStatusRepository.kt  Comprobación manual de /health
   UpdateRepository.kt    Comprobación, descarga e instalación de APK
+  LocalCast.kt           Servidor/cliente de cast local Nakama (UDP + HTTP)
+  GoogleCastManager.kt   Integración Google Cast (Chromecast / Google TV)
 ui/
   NakamaRoot.kt          Navegación principal
   NakamaViewModel.kt     Estado de la aplicación
@@ -54,6 +56,7 @@ ui/
   SettingsScreen.kt      Ajustes, sincronización y actualizaciones
   CoverViewer.kt         Visor de portadas a pantalla completa
   CoverPress.kt          Detección de pulsación corta/larga en tarjetas
+  CastUi.kt              Selector de dispositivos y mando de cast
   Components.kt          Navegación, botones y avisos
   CoverComponents.kt     Portadas y placeholders
   ProfileComponents.kt   Avatares de perfil
@@ -118,6 +121,19 @@ ui/
 - Opciones del mando en TV cambia la fuente; en móvil el chip abre la lista.
 - Barra de progreso con olas y barco; en móvil, toques simples/múltiples controlan UI y saltos.
 - La orientación horizontal se mantiene al pasar al siguiente episodio.
+
+### Cast
+
+- **Fire TV / Android TV con Nakama (red local):**
+  - En TV, `LocalCastServer` arranca con la app (`NakamaApplication`): escucha descubrimiento UDP en el puerto `47778` y peticiones HTTP en `47777`.
+  - En móvil, `LocalCastClient` descubre dispositivos con un broadcast `{"type":"nakama.discover"}`, envía `POST /cast/start` con episodio, fuente y posición, y controla con `POST /cast/control` (`play`, `pause`, `seek`, `next`, `stop`).
+  - `NakamaViewModel` recibe `CastStartEvent`, lo guarda en `UiState.castRequest` y `NakamaRoot` navega al reproductor; `PlayerScreen` aplica fuente/posición y responde a los controles.
+  - El móvil consulta `GET /cast/state` cada 600 ms y muestra un mando con pausa, ±10 s, siguiente y detener.
+- **Google Cast (Chromecast / Google TV):**
+  - `GoogleCastManager` (solo se inicializa en móvil) usa `play-services-cast-framework` con `CastOptionsProvider` y el receptor por defecto `CC1AD845`.
+  - Descubre rutas con `MediaRouter`, conecta con `CastSession`/`RemoteMediaClient` y carga el vídeo con `MediaLoadRequestData`.
+  - Funciona con formatos compatibles con el receptor por defecto (normalmente MP4/HLS); no funciona en Fire TV. Para MKV, subtítulos embebidos o paridad total haría falta un Web Receiver propio.
+- La app usa tráfico local HTTP para el cast Nakama (`usesCleartextTraffic=true`) y pide permisos de estado WiFi/multicast para el descubrimiento.
 
 ### Actualizaciones integradas
 

@@ -20,6 +20,7 @@ Los APK firmados se publican en [GitHub Releases](https://github.com/RaulAlvarad
 - Portadas personales en Cloudflare R2, visibles solo en modo dueño y cacheadas en el dispositivo.
 - Interfaz adaptable: 3 columnas en TV, 2 en móvil horizontal y 1 en móvil vertical.
 - Reproductor Media3 con controles propios, cambio de fuente, barra del mar y salto acumulativo.
+- Cast desde móvil: a otro dispositivo con Nakama en la misma WiFi (Fire TV) o a Chromecast/Google TV con Google Cast.
 - Búsqueda, ajustes y limpieza de progreso.
 - Editor de enlaces protegido con PIN.
 - Actualizaciones integradas mediante GitHub Releases.

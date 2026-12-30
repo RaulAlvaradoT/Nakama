@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.3.0
+
+- Botón de cast en el reproductor móvil con selector de dispositivos.
+- Cast local Nakama → Nakama por WiFi: descubre Fire TV/Android TV con Nakama, inicia el episodio en la misma fuente y posición y ofrece mando remoto (pausa, ±10 s, siguiente y detener).
+- La TV receptora muestra el estado del cast y responde a los controles mediante servidor local UDP/HTTP.
+- Integración Google Cast para Chromecast/Google TV con el receptor por defecto (`CC1AD845`); no se inicializa en Fire TV.
+- Permisos WiFi/multicast y tráfico local HTTP para el cast Nakama.
+
 ## 1.2.3
 
 - Modo amigos por defecto: sin portadas personales, sin visor de portadas y con perfiles/progreso locales en el dispositivo.

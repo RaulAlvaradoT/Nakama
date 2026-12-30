@@ -8,10 +8,12 @@ import com.raulalvarado.nakama.BuildConfig
 import com.raulalvarado.nakama.NakamaApplication
 import com.raulalvarado.nakama.data.AdminLoginRequest
 import com.raulalvarado.nakama.data.CatalogCache
+import com.raulalvarado.nakama.data.CastStartEvent
 import com.raulalvarado.nakama.data.CatalogDto
 import com.raulalvarado.nakama.data.CreateProfileRequest
 import com.raulalvarado.nakama.data.EpisodeDto
 import com.raulalvarado.nakama.data.EpisodeRef
+import com.raulalvarado.nakama.data.LocalCastServer
 import com.raulalvarado.nakama.data.ProfileDto
 import com.raulalvarado.nakama.data.ProgressEntity
 import com.raulalvarado.nakama.data.UpdateInfo
@@ -64,6 +66,7 @@ data class UiState(
     val updateProgress: Float = 0f,
     val updateMessage: String? = null,
     val updateError: Boolean = false,
+    val castRequest: CastStartEvent? = null,
 )
 
 class NakamaViewModel(application: Application) : AndroidViewModel(application) {
@@ -86,6 +89,14 @@ class NakamaViewModel(application: Application) : AndroidViewModel(application) 
     init {
         loadCatalog()
         autoCheckUpdates()
+        viewModelScope.launch {
+            LocalCastServer.requests.collect { event ->
+                if (_state.value.selectedProfile == null && _state.value.profiles.isNotEmpty()) {
+                    selectProfile(_state.value.profiles.first())
+                }
+                _state.update { it.copy(castRequest = event) }
+            }
+        }
         viewModelScope.launch {
             val owner = runCatching { profileStore.ownerModeNow() }.getOrDefault(false)
             CatalogCache.showCovers = owner

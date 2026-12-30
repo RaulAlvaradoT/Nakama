@@ -23,8 +23,8 @@ android {
         applicationId = "com.raulalvarado.nakama"
         minSdk = 28
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.2.3"
+        versionCode = 7
+        versionName = "1.3.0"
 
         buildConfigField("String", "API_BASE_URL", "\"https://api-production-380eeb59.up.railway.app/\"")
         buildConfigField("String", "R2_BASE_URL", "\"https://pub-cd22568b56a4438d91ef9f95dc204349.r2.dev\"")
@@ -109,6 +109,8 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.5.1")
     implementation("androidx.media3:media3-ui:1.5.1")
     implementation("androidx.media3:media3-common:1.5.1")
+
+    implementation("com.google.android.gms:play-services-cast-framework:21.5.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 

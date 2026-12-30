@@ -185,6 +185,16 @@ fun NakamaRoot(
             val backStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = backStackEntry?.destination?.route
 
+            LaunchedEffect(state.castRequest?.id) {
+                val cast = state.castRequest ?: return@LaunchedEffect
+                val key = cast.request.episodeKey
+                if (catalog.findEpisode(key) == null) return@LaunchedEffect
+                val currentKey = navController.currentBackStackEntry?.arguments?.getString("key")
+                if (currentKey != key) {
+                    navController.navigate("player/$key")
+                }
+            }
+
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -268,6 +278,7 @@ fun NakamaRoot(
                         },
                         onFlush = viewModel::flushProgress,
                         nextEpisode = { viewModel.nextEpisode(key) },
+                        castStart = state.castRequest?.takeIf { it.request.episodeKey == key },
                     )
                 }
 
