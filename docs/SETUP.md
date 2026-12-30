@@ -45,10 +45,14 @@ Variables principales (`server/.env`):
 | `DATABASE_URL` | PostgreSQL |
 | `PGSSL` | `true` si el proveedor exige SSL |
 | `JWT_SECRET` | Firma de tokens de administrador (32+ caracteres) |
-| `NAKAMA_KEY` | Clave que envía la app para escribir perfiles y progreso |
-| `ADMIN_PIN` | PIN inicial del editor |
+| `ADMIN_PIN` | PIN inicial del editor y de vinculación de dispositivos |
+| `CORS_ORIGIN` | Opcional: orígenes permitidos separados por coma; vacío = sin CORS web |
 | `R2_PUBLIC_URL` | Base pública de portadas y catálogo |
 | `COVER_LARGE_BASE` | Base opcional de portadas 1920 |
+| `R2_ACCOUNT_ID` | Cuenta de Cloudflare R2 para publicar el catálogo desde el editor |
+| `R2_BUCKET` | Bucket de R2 (por defecto `onepace-portadas`) |
+| `R2_ACCESS_KEY_ID` | Credencial S3 de R2 con permiso de escritura |
+| `R2_SECRET_KEY` | Secreto S3 de R2 |
 | `SEED_ON_START` | Sembrar al arrancar |
 | `SEED_FORCE` | Forzar seed |
 | `PORT` | Puerto local |
@@ -82,14 +86,9 @@ El token de R2 necesita permiso **Object Read & Write** sobre el bucket.
 Requisitos:
 
 - JDK 21.
-- `android/local.properties` con:
+- `android/local.properties` con `sdk.dir=C:\\ruta\\al\\Android\\Sdk`.
 
-```properties
-sdk.dir=C:\\ruta\\al\\Android\\Sdk
-NAKAMA_KEY=nk_...
-```
-
-`NAKAMA_KEY` no se versiona. Se inyecta en `BuildConfig` al compilar y debe coincidir con la variable `NAKAMA_KEY` del backend. Sin ella la app puede leer el catálogo, pero no escribir perfiles ni progreso.
+La app no incluye ninguna clave de API. Al abrirla por primera vez en un dispositivo pide el PIN del editor para vincularlo y guarda un token propio en DataStore.
 
 - `android/keystore.properties` + `android/keystore/nakama-release.jks` para firmar releases.
 
@@ -119,7 +118,7 @@ Instalación por ADB:
 adb install -r android/app/build/outputs/apk/release/app-release.apk
 ```
 
-La app apunta a la API de producción y a R2 desde `android/app/build.gradle.kts`. Si cambias de backend, actualiza `API_BASE_URL`, `NAKAMA_KEY` y `R2_BASE_URL`.
+La app apunta a la API de producción y a R2 desde `android/app/build.gradle.kts`. Si cambias de backend, actualiza `API_BASE_URL` y `R2_BASE_URL`.
 
 ## Firma
 
@@ -137,7 +136,7 @@ No están en Git. **No las borres**: sin la misma firma Android rechazará las a
 1. Sube `versionCode` y `versionName` en `android/app/build.gradle.kts`.
 2. Compila el release firmado.
 3. Copia el APK a `dist/Nakama-<versión>.apk`.
-4. Crea una release en GitHub con etiqueta `v<versión>` y adjunta el APK como asset:
+4. Crea una release en GitHub con etiqueta `v<versión>` (sin prefijo `v` en `versionName`) y adjunta el APK como asset. GitHub calcula el `digest` SHA-256 que la app verifica antes de instalar:
 
 ```bash
 gh release create v1.1.0 dist/Nakama-1.1.0.apk \
@@ -164,6 +163,7 @@ La app consulta la última release publicada en GitHub y ofrece instalar el APK 
 
 - Bucket `onepace-portadas`, dominio público de lectura configurado en `R2_PUBLIC_URL`.
 - Catálogo estático: `catalog.json` y `version.json` en la raíz del bucket.
+- Desde el editor (móvil) se puede pulsar **Publicar catálogo en R2**; usa las variables `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` y `R2_SECRET_KEY` del servidor.
 - Portadas normales: `Portadas/<KEY>.webp` (800×450).
 - Portadas grandes: `Portadas/1920/<KEY>.webp` (1920×1080).
 - Las portadas se cachean en el dispositivo; la URL incluye `?v=<versión>` para invalidar la caché.

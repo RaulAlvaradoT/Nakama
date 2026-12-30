@@ -57,6 +57,15 @@
 - [ ] Móvil: 1 toque muestra/oculta UI; 2 toques ±10 s; 3 toques ±20 s.
 - [ ] Siguiente episodio en móvil sigue en horizontal.
 
+## Vinculación y seguridad
+
+- [ ] En un dispositivo nuevo, la app muestra la pantalla de vinculación antes del selector de perfiles.
+- [ ] Un PIN incorrecto muestra “PIN incorrecto” y no permite continuar.
+- [ ] Con el PIN correcto, el dispositivo queda vinculado y la app pide el PIN solo una vez.
+- [ ] Tras cerrar y abrir la app, el dispositivo sigue vinculado.
+- [ ] Sin token de dispositivo, perfiles y progreso devuelven `401`.
+- [ ] Un token revocado desde administración deja de funcionar.
+
 ## Ajustes
 
 - [ ] “Actualizar catálogo” muestra “Actualizando…” y un mensaje posterior.
@@ -64,6 +73,7 @@
 - [ ] “Limpiar progreso” pide confirmación y borra el progreso del perfil.
 - [ ] El editor de enlaces abre con PIN.
 - [ ] El botón Buscar sigue disponible desde Ajustes.
+- [ ] En el editor móvil, “Publicar catálogo en R2” muestra la versión publicada o un error claro si faltan credenciales R2.
 
 ## Actualizaciones
 
@@ -71,9 +81,12 @@
 - [ ] “Buscar actualización” responde “Ya tienes la última versión” cuando no hay una release nueva.
 - [ ] Con una release nueva publicada, muestra la versión disponible y el botón “Instalar”.
 - [ ] La descarga muestra el porcentaje y la barra de progreso.
+- [ ] La app verifica el SHA-256 del APK antes de instalar; si no coincide, muestra error y no instala.
 - [ ] Al terminar la descarga se abre el instalador de Android.
 - [ ] Si el permiso de apps desconocidas no está activo, la app abre los ajustes correspondientes y permite reintentar.
 - [ ] Tras instalar, la app se reinicia con la versión nueva.
+- [ ] La app revisa novedades automáticamente una vez al día.
+- [ ] Si hay actualización disponible, el icono de Ajustes en Inicio muestra un punto dorado discreto.
 
 ## Caché y servidor
 

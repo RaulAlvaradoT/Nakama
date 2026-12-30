@@ -5,6 +5,8 @@ import { query, withTransaction } from '../db.js';
 import { signAdminToken, requireAdmin } from '../middleware/auth.js';
 import { asyncHandler } from '../utils/async-handler.js';
 import { touchCatalog } from '../catalog.js';
+import { getAdminHash, setAdminHash, listDevices, deleteDevice } from '../security.js';
+import { publishCatalogToR2, r2Configured } from '../r2.js';
 
 export const adminRouter = Router();
 
@@ -47,20 +49,6 @@ const sourcePatchSchema = z.object({
   fileId: z.string().max(120).optional().nullable(),
   url: z.string().max(500).optional().nullable(),
 }).refine((value) => Object.keys(value).length > 0, { message: 'Nada que actualizar' });
-
-async function getAdminHash() {
-  const { rows } = await query("SELECT value FROM settings WHERE key = 'admin_pin_hash' LIMIT 1");
-  return rows[0]?.value?.hash || null;
-}
-
-async function setAdminHash(hash) {
-  await query(
-    `INSERT INTO settings (key, value, updated_at)
-     VALUES ('admin_pin_hash', $1, NOW())
-     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
-    [{ hash }]
-  );
-}
 
 function sourceUrl(provider, fileId, url) {
   if (provider === 'pixeldrain') {
@@ -157,6 +145,45 @@ adminRouter.use(requireAdmin);
 adminRouter.get('/admin/session', (req, res) => {
   res.json({ ok: true, role: req.admin?.role || 'admin' });
 });
+
+adminRouter.get(
+  '/admin/devices',
+  asyncHandler(async (_req, res) => {
+    const devices = await listDevices();
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ devices });
+  })
+);
+
+adminRouter.delete(
+  '/admin/devices/:id',
+  asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: 'ID inválido' });
+    const removed = await deleteDevice(id);
+    if (!removed) return res.status(404).json({ error: 'Dispositivo no encontrado' });
+    return res.json({ ok: true });
+  })
+);
+
+adminRouter.post(
+  '/admin/publish-catalog',
+  asyncHandler(async (_req, res) => {
+    if (!r2Configured()) {
+      return res.status(503).json({
+        error: 'R2 no está configurado en el servidor',
+        code: 'R2_NOT_CONFIGURED',
+      });
+    }
+    try {
+      const result = await publishCatalogToR2();
+      return res.json({ ok: true, ...result });
+    } catch (error) {
+      console.error('[api] no se pudo publicar el catálogo:', error.message);
+      return res.status(502).json({ error: 'No se pudo publicar el catálogo en R2' });
+    }
+  })
+);
 
 adminRouter.patch(
   '/admin/arcs/:slug/cover',

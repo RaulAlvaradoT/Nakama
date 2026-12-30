@@ -126,6 +126,7 @@ fun NakamaTopBar(
     modifier: Modifier = Modifier,
     showProfile: Boolean = false,
     showSettings: Boolean = false,
+    updateAvailable: Boolean = false,
     downFocus: FocusRequester? = null,
     onActionFocus: (() -> Unit)? = null,
     tighter: Boolean = false,
@@ -185,13 +186,25 @@ fun NakamaTopBar(
             }
         }
         if (showSettings) {
-            TvIconButton(
-                icon = Icons.Default.Settings,
-                contentDescription = "Ajustes",
-                onClick = onSettings,
-                isTv = isTv,
-                modifier = downModifier.onFocusChanged { if (it.isFocused) onActionFocus?.invoke() },
-            )
+            Box {
+                TvIconButton(
+                    icon = Icons.Default.Settings,
+                    contentDescription = "Ajustes",
+                    onClick = onSettings,
+                    isTv = isTv,
+                    modifier = downModifier.onFocusChanged { if (it.isFocused) onActionFocus?.invoke() },
+                )
+                if (updateAvailable) {
+                    Box(
+                        Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(top = 3.dp, end = 3.dp)
+                            .size(9.dp)
+                            .clip(CircleShape)
+                            .background(NakamaGold)
+                    )
+                }
+            }
         }
     }
 }

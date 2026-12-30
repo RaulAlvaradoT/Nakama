@@ -8,7 +8,8 @@ Los APK firmados se publican en [GitHub Releases](https://github.com/RaulAlvarad
 
 - Requiere Android 9 o superior.
 - Instalación manual: descarga el APK y ábrelo en el dispositivo.
-- Actualización desde la app: **Ajustes > Actualizaciones > Buscar actualización**.
+- Actualización desde la app: **Ajustes > Actualizaciones > Buscar actualización**. La app comprueba novedades al arrancar una vez al día y verifica el SHA-256 del APK antes de instalarlo.
+- Primera vez en cada dispositivo: la app pide el PIN del editor para vincular el dispositivo. Solo se pide una vez.
 
 ## Características
 
@@ -38,12 +39,6 @@ dist/             APK local de release (ignorado por Git)
 ### Android
 
 Requisitos: JDK 21, Android SDK 35 y `android/local.properties` con `sdk.dir`.
-
-Para compilar una versión que pueda escribir perfiles y progreso, añade también tu clave de API en `android/local.properties`:
-
-```properties
-NAKAMA_KEY=nk_...
-```
 
 Compilación de release:
 

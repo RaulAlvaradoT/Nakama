@@ -114,6 +114,26 @@ data class HealthResponse(
 )
 
 @Serializable
+data class PairRequest(
+    val code: String,
+    val label: String = "Android",
+)
+
+@Serializable
+data class PairResponse(
+    val token: String? = null,
+    val deviceId: Int? = null,
+)
+
+@Serializable
+data class PublishCatalogResponse(
+    val ok: Boolean? = null,
+    val version: String = "",
+    val updatedAt: String? = null,
+    val bytes: Long? = null,
+)
+
+@Serializable
 data class ProgressResponse(
     val profile: String = "",
     val items: List<ProgressItem> = emptyList(),

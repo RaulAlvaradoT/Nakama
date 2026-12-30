@@ -60,6 +60,19 @@ fun NakamaRoot(
             .fillMaxSize()
             .background(NakamaBg),
     ) {
+            if (!state.pairingChecked) {
+                LoadingScreen("Comprobando acceso…")
+                return@Box
+            }
+            if (!state.paired) {
+                PairingScreen(
+                    isTv = isTv,
+                    pairing = state.pairing,
+                    error = state.pairingError,
+                    onPair = viewModel::pairDevice,
+                )
+                return@Box
+            }
             if (state.selectedProfile == null) {
                 if (state.profilesLoading) {
                     LoadingScreen("Abriendo tu perfil…")

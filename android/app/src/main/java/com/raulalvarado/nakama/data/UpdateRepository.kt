@@ -16,6 +16,7 @@ import kotlinx.serialization.Serializable
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
+import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 data class UpdateInfo(
@@ -25,6 +26,7 @@ data class UpdateInfo(
     val apkUrl: String,
     val apkName: String,
     val sizeBytes: Long,
+    val sha256: String,
     val releaseUrl: String,
 )
 
@@ -42,6 +44,7 @@ private data class GitHubAsset(
     val name: String = "",
     @SerialName("browser_download_url") val downloadUrl: String = "",
     val size: Long = 0,
+    val digest: String? = null,
 )
 
 class UpdateRepository(private val context: Context) {
@@ -73,6 +76,13 @@ class UpdateRepository(private val context: Context) {
             val apk = release.assets.firstOrNull { asset ->
                 asset.name.endsWith(".apk", ignoreCase = true) && asset.downloadUrl.isNotBlank()
             } ?: error("La última release no incluye un APK")
+            val rawDigest = apk.digest?.trim()
+            val sha256 = rawDigest
+                ?.takeIf { it.startsWith("sha256:", ignoreCase = true) }
+                ?.substring(7)
+                ?.lowercase()
+                ?.takeIf { it.length == 64 }
+                ?: error("La release no incluye la verificación SHA-256 del APK")
             UpdateInfo(
                 versionName = versionName,
                 tagName = release.tagName,
@@ -80,6 +90,7 @@ class UpdateRepository(private val context: Context) {
                 apkUrl = apk.downloadUrl,
                 apkName = apk.name,
                 sizeBytes = apk.size,
+                sha256 = sha256,
                 releaseUrl = release.htmlUrl,
             )
         }
@@ -125,6 +136,9 @@ class UpdateRepository(private val context: Context) {
                 if (info.sizeBytes > 0 && partial.length() != info.sizeBytes) {
                     error("El APK descargado está incompleto")
                 }
+                if (!sha256(partial).equals(info.sha256, ignoreCase = true)) {
+                    error("El APK descargado no coincide con la verificación SHA-256")
+                }
                 validateApk(partial)
                 if (target.exists()) target.delete()
                 if (!partial.renameTo(target)) error("No se pudo guardar el APK")
@@ -164,6 +178,21 @@ class UpdateRepository(private val context: Context) {
         }
         runCatching { context.startActivity(intent) }
             .onFailure { error("No se pudo abrir el instalador: ${it.message}") }
+    }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { byte ->
+            (byte.toInt() and 0xFF).toString(16).padStart(2, '0')
+        }
     }
 
     private fun validateApk(file: File) {

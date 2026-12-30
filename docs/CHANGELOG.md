@@ -1,5 +1,14 @@
 # Cambios
 
+## 1.2.0
+
+- Vinculación de dispositivos con el PIN del editor: perfiles y progreso requieren un token propio por dispositivo; se eliminó la clave compartida `X-Nakama-Key`.
+- Tokens de dispositivo guardados solo como hash SHA-256 en el servidor; endpoints de administración para listar y revocar dispositivos.
+- CORS configurable y rate limit compartido para login, setup y vinculación.
+- Verificación SHA-256 del APK usando el `digest` de GitHub antes de instalar.
+- Comprobación automática de actualizaciones una vez al día y punto dorado discreto en Ajustes de Inicio cuando hay novedad.
+- Botón **Publicar catálogo en R2** en el editor; sube `catalog.json` y `version.json` con credenciales S3 de R2 configuradas en el servidor.
+
 ## 1.1.0
 
 - Actualizaciones integradas desde **Ajustes > Actualizaciones** mediante GitHub Releases.

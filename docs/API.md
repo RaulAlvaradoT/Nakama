@@ -8,17 +8,18 @@ https://api-production-380eeb59.up.railway.app
 
 ## Autenticación
 
-- La app envía `X-Nakama-Key: <NAKAMA_KEY>` en las peticiones que escriben perfiles o progreso.
-- Las rutas de administración usan `Authorization: Bearer <token>`.
-- El PIN de administración se configura en Railway (`ADMIN_PIN`) y no se guarda en el repositorio.
-- La lectura de catálogo y perfiles no exige la clave; la escritura y el progreso sí.
+- Cada dispositivo se vincula una vez con el PIN del editor (`POST /api/v1/auth/pair`) y recibe un token propio.
+- Perfiles y progreso, tanto lectura como escritura, requieren `Authorization: Bearer <token de dispositivo>`.
+- Las rutas de administración usan `Authorization: Bearer <JWT de administrador>`.
+- El PIN se configura en Railway (`ADMIN_PIN` como valor inicial) y se guarda cifrado en la base; no se documenta en el repositorio.
+- `/health`, `/api/v1/catalog`, `/api/v1/catalog/version` y `/api/v1/auth/pair` no requieren token de dispositivo.
 
 Cabeceras habituales:
 
 ```http
 Accept: application/json
 Content-Type: application/json
-X-Nakama-Key: <clave de hogar>
+Authorization: Bearer <token>
 ```
 
 ## Catálogo
@@ -46,9 +47,33 @@ Devuelve el catálogo completo con sagas, arcos, episodios y fuentes, incluyendo
 
 La app usa una copia estática en R2 (`catalog.json` y `version.json`) para el arranque normal. Estos endpoints se usan al pulsar **Actualizar catálogo** y desde el editor. Tras cambiar el catálogo en producción, ejecuta `scripts/publish-catalog.js` para actualizar la copia de R2.
 
+## Vinculación de dispositivos
+
+### `POST /api/v1/auth/pair`
+
+Requiere el PIN del editor. Limitado a 12 intentos cada 15 minutos.
+
+```json
+{
+  "code": "123456",
+  "label": "Fire TV"
+}
+```
+
+Devuelve un token de dispositivo; el servidor solo guarda su hash SHA-256.
+
+```json
+{
+  "token": "<token>",
+  "deviceId": 1
+}
+```
+
 ## Perfiles
 
 ### `GET /api/v1/profiles`
+
+Requiere token de dispositivo.
 
 ```json
 {
@@ -65,7 +90,7 @@ La app usa una copia estática en R2 (`catalog.json` y `version.json`) para el a
 
 ### `POST /api/v1/profiles`
 
-Requiere `X-Nakama-Key`.
+Requiere token de dispositivo.
 
 ```json
 {
@@ -75,11 +100,11 @@ Requiere `X-Nakama-Key`.
 ```
 
 - `avatarKey` es opcional; por defecto `initial`.
-- El servidor genera un slug único y asigna color si no se envía.
+- El servidor genera un slug ?nico y asigna color si no se env?a.
 
 ### `PATCH /api/v1/profiles/:slug`
 
-Requiere `X-Nakama-Key`. Permite cambiar nombre, avatar y color.
+Requiere token de dispositivo. Permite cambiar nombre, avatar y color.
 
 ```json
 {
@@ -90,7 +115,7 @@ Requiere `X-Nakama-Key`. Permite cambiar nombre, avatar y color.
 
 ### `DELETE /api/v1/profiles/:slug`
 
-Requiere `X-Nakama-Key`. Borra el perfil y su progreso en cascada.
+Requiere token de dispositivo. Borra el perfil y su progreso en cascada.
 
 ### `PATCH /api/v1/profiles/:slug/avatar`
 
@@ -104,7 +129,7 @@ Ruta de compatibilidad para versiones antiguas:
 
 ### `GET /api/v1/progress/:profileSlug`
 
-Requiere `X-Nakama-Key`.
+Requiere token de dispositivo.
 
 ```json
 {
@@ -123,7 +148,7 @@ Requiere `X-Nakama-Key`.
 
 ### `PUT /api/v1/progress/:profileSlug`
 
-Requiere `X-Nakama-Key`.
+Requiere token de dispositivo.
 
 ```json
 {
@@ -140,7 +165,7 @@ Requiere `X-Nakama-Key`.
 
 ### `DELETE /api/v1/progress/:profileSlug`
 
-Requiere `X-Nakama-Key`. Borra todo el progreso del perfil.
+Requiere token de dispositivo. Borra todo el progreso del perfil.
 
 ## Administración
 
@@ -163,6 +188,18 @@ Configura el PIN si aún no existe.
 ### `POST /api/v1/admin/change-pin`
 
 Cambia el PIN usando el token de administrador.
+
+### `GET /api/v1/admin/devices`
+
+Lista los dispositivos vinculados con su etiqueta y fechas de creación/último uso.
+
+### `DELETE /api/v1/admin/devices/:id`
+
+Revoca un dispositivo. Su token deja de funcionar inmediatamente.
+
+### `POST /api/v1/admin/publish-catalog`
+
+Publica el catálogo actual en R2 (`catalog.json` y `version.json`). Requiere `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` y `R2_SECRET_KEY` en el servidor. Si faltan devuelve `503`.
 
 ### `POST /api/v1/admin/episodes`
 
@@ -228,11 +265,12 @@ Ambos endpoints actualizan la versión del catálogo para que la app lo refresqu
 ## Códigos de error habituales
 
 - `400`: datos inválidos.
-- `401`: clave de hogar o token incorrecto.
-- `404`: perfil, arco, saga, episodio o fuente inexistente.
-- `409`: recurso duplicado (por ejemplo, episodio ya existente).
-- `429`: demasiados intentos de login.
+- `401`: token de dispositivo o administrador incorrecto.
+- `404`: perfil, arco, saga, episodio, fuente o dispositivo inexistente.
+- `409`: recurso duplicado (por ejemplo, episodio ya existente) o PIN no configurado.
+- `429`: demasiados intentos de vinculación o login.
 - `500`: error interno; en producción no devuelve el detalle técnico.
+- `503`: R2 no configurado en el servidor para publicar el catálogo.
 
 ## Actualizaciones de la app
 

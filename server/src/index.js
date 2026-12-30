@@ -10,13 +10,18 @@ import { catalogRouter } from './routes/catalog.js';
 import { profilesRouter } from './routes/profiles.js';
 import { progressRouter } from './routes/progress.js';
 import { adminRouter } from './routes/admin.js';
+import { authRouter } from './routes/auth.js';
 
 const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 
 app.use(helmet({ crossOriginResourcePolicy: false }));
-app.use(cors());
+const corsOrigins = config.corsOrigin
+  .split(',')
+  .map((value) => value.trim())
+  .filter(Boolean);
+app.use(cors(corsOrigins.length ? { origin: corsOrigins } : { origin: false }));
 app.use(compression());
 app.use(express.json({ limit: '256kb' }));
 
@@ -61,12 +66,14 @@ app.get('/', (_req, res) => {
   res.json({
     name: 'Nakama API',
     version: '1.0.0',
-    endpoints: ['/health', '/api/v1/catalog', '/api/v1/catalog/version', '/api/v1/profiles', '/api/v1/progress/:profileSlug', '/api/v1/admin'],
+    endpoints: ['/health', '/api/v1/catalog', '/api/v1/catalog/version', '/api/v1/auth/pair', '/api/v1/profiles', '/api/v1/progress/:profileSlug', '/api/v1/admin'],
   });
 });
 
 app.use('/api/v1/admin/login', adminLimiter);
 app.use('/api/v1/admin/setup', adminLimiter);
+app.use('/api/v1/auth/pair', adminLimiter);
+app.use('/api/v1', authRouter);
 app.use('/api/v1', catalogRouter);
 app.use('/api/v1', profilesRouter);
 app.use('/api/v1', progressRouter);

@@ -145,6 +145,7 @@ fun AdminScreen(
         )
         else -> ArcList(
             arcs = arcs,
+            token = token!!,
             onBack = onBack,
             onSelect = { selectedArcSlug = it.slug },
         )
@@ -231,10 +232,67 @@ private fun AdminLogin(
 }
 
 @Composable
-private fun ArcList(arcs: List<ArcDto>, onBack: () -> Unit, onSelect: (ArcDto) -> Unit) {
+private fun ArcList(
+    arcs: List<ArcDto>,
+    token: String,
+    onBack: () -> Unit,
+    onSelect: (ArcDto) -> Unit,
+) {
+    var publishing by remember { mutableStateOf(false) }
+    var publishMessage by remember { mutableStateOf<String?>(null) }
+    var publishError by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
     Column(Modifier.fillMaxSize().background(NakamaBg)) {
         NakamaTopBar(isTv = false, onBack = onBack, title = "Elegir arco")
         LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp)) {
+            item {
+                Column(Modifier.padding(bottom = 8.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        NakamaSecondaryButton(
+                            text = if (publishing) "Publicando…" else "Publicar catálogo en R2",
+                            onClick = {
+                                if (publishing) return@NakamaSecondaryButton
+                                publishing = true
+                                publishMessage = null
+                                publishError = false
+                                scope.launch {
+                                    runCatching {
+                                        ApiClient.api.publishCatalog("Bearer $token")
+                                    }.onSuccess { response ->
+                                        publishing = false
+                                        publishError = false
+                                        publishMessage = "Catálogo publicado · versión ${response.version.ifBlank { "—" }}"
+                                    }.onFailure { error ->
+                                        publishing = false
+                                        publishError = true
+                                        publishMessage = when (error) {
+                                            is HttpException -> when (error.code()) {
+                                                503 -> "R2 no está configurado en el servidor"
+                                                502 -> "No se pudo publicar en R2"
+                                                else -> "Error del servidor (${error.code()})"
+                                            }
+                                            else -> "No se pudo conectar con el servidor"
+                                        }
+                                    }
+                                }
+                            },
+                            isTv = false,
+                        )
+                    }
+                    if (publishMessage != null) {
+                        Text(
+                            text = publishMessage ?: "",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (publishError) Color(0xFFFF8A94) else NakamaCyan,
+                            modifier = Modifier.padding(top = 6.dp),
+                        )
+                    }
+                }
+            }
             items(arcs, key = { it.slug }) { arc ->
                 Row(
                     modifier = Modifier

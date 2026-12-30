@@ -19,6 +19,8 @@ class ProfileStore(private val context: Context) {
         val PREFER_SUB = booleanPreferencesKey("prefer_sub")
         val PROFILES_CACHE = stringPreferencesKey("profiles_cache")
         val PROFILES_SYNCED_AT = longPreferencesKey("profiles_synced_at")
+        val DEVICE_TOKEN = stringPreferencesKey("device_token")
+        val UPDATE_CHECKED_AT = longPreferencesKey("update_checked_at")
         fun progressSyncedAt(slug: String) = longPreferencesKey("progress_synced_at_$slug")
     }
 
@@ -42,6 +44,22 @@ class ProfileStore(private val context: Context) {
 
     suspend fun setProgressSyncedAt(slug: String, value: Long) {
         context.dataStore.edit { it[Keys.progressSyncedAt(slug)] = value }
+    }
+
+    suspend fun deviceTokenNow(): String? =
+        context.dataStore.data.first()[Keys.DEVICE_TOKEN]
+
+    suspend fun setDeviceToken(token: String?) {
+        context.dataStore.edit { prefs ->
+            if (token == null) prefs.remove(Keys.DEVICE_TOKEN) else prefs[Keys.DEVICE_TOKEN] = token
+        }
+    }
+
+    suspend fun updateCheckedAt(): Long =
+        context.dataStore.data.first()[Keys.UPDATE_CHECKED_AT] ?: 0L
+
+    suspend fun setUpdateCheckedAt(value: Long) {
+        context.dataStore.edit { it[Keys.UPDATE_CHECKED_AT] = value }
     }
 
     suspend fun setLastProfile(slug: String?) {

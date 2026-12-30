@@ -214,6 +214,7 @@ fun HomeScreen(
                 onSettings = onSettings,
                 showProfile = true,
                 showSettings = true,
+                updateAvailable = state.updateInfo != null,
                 downFocus = heroFocus,
                 onActionFocus = focusTop,
             )

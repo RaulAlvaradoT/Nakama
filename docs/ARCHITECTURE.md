@@ -52,6 +52,7 @@ ui/
   PlayerSeaSlider.kt     Barra del mar
   SourceChip.kt          Selector de fuente
   SettingsScreen.kt      Ajustes, sincronización y actualizaciones
+  PairingScreen.kt       Vinculación del dispositivo con PIN
   Components.kt          Navegación, botones y avisos
   CoverComponents.kt     Portadas y placeholders
   ProfileComponents.kt   Avatares de perfil
@@ -113,10 +114,19 @@ ui/
 
 - `UpdateRepository` consulta `GET https://api.github.com/repos/RaulAlvaradoT/Nakama/releases/latest`.
 - Compara la etiqueta de la release (`vX.Y.Z`) con `BuildConfig.VERSION_NAME`.
-- Descarga el APK del asset de la release a `filesDir/updates`, valida que el paquete sea Nakama y que tenga un `versionCode` mayor.
+- Descarga el APK del asset de la release a `filesDir/updates`, verifica el `digest` SHA-256 que publica GitHub, valida que el paquete sea Nakama y que tenga un `versionCode` mayor.
 - Abre el instalador de Android mediante `FileProvider`; si falta el permiso de instalación de apps desconocidas, abre los ajustes correspondientes.
 - La sección **Ajustes > Actualizaciones** muestra la versión instalada, busca novedades, descarga con progreso y lanza la instalación.
+- La app comprueba novedades automáticamente como máximo una vez al día y muestra un punto dorado discreto en el icono de Ajustes de Inicio cuando hay actualización.
 - El repositorio debe ser público para que GitHub Releases se pueda descargar sin credenciales.
+
+### Vinculación de dispositivos
+
+- La primera vez en cada dispositivo, `PairingScreen` pide el PIN del editor (4 a 8 dígitos) y lo envía a `POST /api/v1/auth/pair`.
+- El servidor valida el PIN contra el hash de administración y crea un dispositivo con un token aleatorio; solo guarda el hash SHA-256 del token.
+- La app guarda el token en DataStore. El interceptor de `ApiClient` añade `Authorization: Bearer <token>` a las peticiones que no llevan otro `Authorization` (las del editor llevan su propio JWT).
+- `requireDevice` protege perfiles y progreso, tanto lectura como escritura. El catálogo, las portadas y `/health` siguen siendo públicos.
+- El editor puede listar y revocar dispositivos desde los endpoints de administración.
 
 ## Backend
 
@@ -124,7 +134,10 @@ ui/
 - `src/routes/catalog.js`: catálogo y versión.
 - `src/routes/profiles.js`: CRUD de perfiles.
 - `src/routes/progress.js`: progreso y borrado.
-- `src/routes/admin.js`: login con PIN, episodios, fuentes y portadas.
+- `src/routes/admin.js`: login con PIN, episodios, fuentes, portadas, dispositivos y publicación del catálogo.
+- `src/routes/auth.js`: vinculación de dispositivos con PIN.
+- `src/security.js`: hash del PIN, tokens de dispositivo y operaciones sobre `devices`.
+- `src/r2.js`: subida de `catalog.json` y `version.json` a R2 mediante S3.
 - `src/catalog.js`: consultas SQL, agrupación y caché por versión.
 - `src/seed.js`: importa `data/catalog.seed.json` si la base está vacía.
 
@@ -140,6 +153,7 @@ Tablas: `sagas`, `arcs`, `episodes`, `sources`, `profiles`, `progress`, `setting
 ### Catálogo y portadas
 
 - El catálogo de la API se cachea en memoria por `version`; los cambios del editor o de portadas llaman a `touchCatalog()`.
+- `POST /api/v1/admin/publish-catalog` sube `catalog.json` y `version.json` a R2 con el mismo formato que el script local. Requiere las variables `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` y `R2_SECRET_KEY` en Railway.
 - `coverKey` genera `Portadas/{KEY}.webp` y `Portadas/1920/{KEY}.webp` en R2.
 - Si no hay portada, la app muestra un fondo genérico con “ONE PACE”.
 
@@ -154,7 +168,7 @@ Tablas: `sagas`, `arcs`, `episodes`, `sources`, `profiles`, `progress`, `setting
 
 ## Límites
 
-- No hay autenticación de usuario final; la app envía la clave `X-Nakama-Key` para escribir perfiles y progreso.
-- El editor está protegido por PIN; el PIN no se guarda en el repositorio.
+- La escritura y lectura de perfiles/progreso requiere un dispositivo vinculado con token propio; no hay cuentas de usuario.
+- El editor está protegido por el mismo PIN usado para vincular dispositivos; el PIN no se guarda en el repositorio.
 - La app no aloja vídeos: enlaza fuentes públicas de One Pace.
-- Los perfiles y el progreso son compartidos por todos los dispositivos que usan la misma API.
+- Los perfiles y el progreso son compartidos por todos los dispositivos vinculados a la misma API.
