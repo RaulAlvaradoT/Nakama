@@ -22,6 +22,17 @@
 - [ ] Al enfocar Perfil, Ajustes, Reanudar o Ver arco desde abajo, vuelve al hero.
 - [ ] Al bajar a las sagas, el hero se desplaza y aparecen más filas.
 
+## Portadas a pantalla completa
+
+- [ ] En Inicio, mantener pulsada una tarjeta de saga abre su portada a pantalla completa.
+- [ ] En una saga, mantener pulsada una tarjeta de arco abre su portada a pantalla completa.
+- [ ] En TV, al enfocar una tarjeta aparece el aviso “MANTÉN: PORTADA”.
+- [ ] La portada carga en alta resolución y usa la normal como respaldo si falla.
+- [ ] En móvil, tocar en cualquier punto cierra el visor.
+- [ ] En TV, el botón Atrás cierra el visor y devuelve el foco a la pantalla anterior.
+- [ ] En móvil, las barras del sistema se ocultan al abrir el visor y vuelven al cerrarlo.
+- [ ] Las tarjetas sin portada no abren el visor.
+
 ## Sagas
 
 - [ ] Hero de saga llega hasta arriba y a los bordes.

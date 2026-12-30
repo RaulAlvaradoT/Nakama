@@ -53,6 +53,8 @@ ui/
   SourceChip.kt          Selector de fuente
   SettingsScreen.kt      Ajustes, sincronización y actualizaciones
   PairingScreen.kt       Vinculación del dispositivo con PIN
+  CoverViewer.kt         Visor de portadas a pantalla completa
+  CoverPress.kt          Detección de pulsación corta/larga en tarjetas
   Components.kt          Navegación, botones y avisos
   CoverComponents.kt     Portadas y placeholders
   ProfileComponents.kt   Avatares de perfil
@@ -98,6 +100,7 @@ ui/
 - Sagas: portada a sangre hasta arriba, botón de volver flotante y cuadrícula de arcos.
 - Arcos en TV/landscape: lista de episodios a la izquierda y detalle con portada y sinopsis a la derecha.
 - Arcos en móvil vertical: detalle, sinopsis y lista de episodios en un solo scroll.
+- Mantener pulsada una tarjeta de saga o arco abre `FullscreenCover` con la portada grande; en TV se detecta la pulsación larga de OK y se muestra el aviso “MANTÉN: PORTADA”.
 
 ### Reproductor
 

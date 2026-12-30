@@ -4,7 +4,6 @@ import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,6 +58,7 @@ fun SagaScreen(
     isTv: Boolean,
     onBack: () -> Unit,
     onArc: (String) -> Unit,
+    onShowCover: (CoverViewerTarget) -> Unit,
 ) {
     val horizontal = if (isTv) 48.dp else 16.dp
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -141,11 +141,17 @@ fun SagaScreen(
                 verticalArrangement = Arrangement.spacedBy(if (isTv) 14.dp else 10.dp),
             ) {
                 itemsIndexed(saga.arcs, key = { _, arc -> arc.slug }) { index, arc ->
+                    val largeCover = arc.coverFor(true)
+                    val normalCover = arc.coverFor(false)
                     ArcGridCard(
                         arc = arc,
                         isTv = isTv,
                         modifier = if (index == 0) Modifier.focusRequester(firstArcFocus) else Modifier,
-                    ) { onArc(arc.slug) }
+                        onClick = { onArc(arc.slug) },
+                        onLongClick = largeCover?.let { url ->
+                            { onShowCover(CoverViewerTarget(url, normalCover, arc.title)) }
+                        },
+                    )
                 }
             }
         }
@@ -176,6 +182,7 @@ private fun ArcGridCard(
     isTv: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(if (focused) 1.03f else 1f, label = "arcFocusScale")
@@ -188,7 +195,7 @@ private fun ArcGridCard(
                 scaleY = scale
             }
             .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick),
+            .coverCard(onClick = onClick, onLongClick = onLongClick),
     ) {
         Box(
             modifier = Modifier
@@ -213,17 +220,33 @@ private fun ArcGridCard(
                     .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.5f)))),
             )
             if (focused) {
-                Text(
-                    text = "ABRIR",
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 8.sp),
-                    color = Color(0xFF041014),
+                Column(
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .padding(6.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(NakamaCyan)
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                )
+                        .padding(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    Text(
+                        text = "ABRIR",
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 8.sp),
+                        color = Color(0xFF041014),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(NakamaCyan)
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                    if (onLongClick != null) {
+                        Text(
+                            text = "MANTÉN: PORTADA",
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 8.sp),
+                            color = Color.White,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(Color.Black.copy(alpha = 0.65f))
+                                .padding(horizontal = 6.dp, vertical = 2.dp),
+                        )
+                    }
+                }
             }
             if (arc.status != "available") {
                 Text(

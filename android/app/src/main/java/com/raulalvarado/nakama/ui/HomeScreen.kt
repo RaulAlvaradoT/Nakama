@@ -6,7 +6,6 @@ import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
@@ -89,6 +88,7 @@ fun HomeScreen(
     onProfile: () -> Unit,
     onSettings: () -> Unit,
     onClearError: () -> Unit,
+    onShowCover: (CoverViewerTarget) -> Unit,
 ) {
     val catalog = state.catalog
     if (catalog == null) {
@@ -179,11 +179,17 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.spacedBy(if (isTv) 16.dp else 10.dp),
                 ) {
                     row.forEach { saga ->
+                        val largeCover = saga.coverFor(true)
+                        val normalCover = saga.coverFor(false)
                         SagaCard(
                             saga = saga,
                             isTv = isTv,
                             modifier = Modifier.weight(1f),
-                        ) { onSaga(saga.slug) }
+                            onClick = { onSaga(saga.slug) },
+                            onLongClick = largeCover?.let { url ->
+                                { onShowCover(CoverViewerTarget(url, normalCover, saga.title)) }
+                            },
+                        )
                     }
                     repeat(columns - row.size) {
                         Spacer(Modifier.weight(1f))
@@ -366,6 +372,7 @@ private fun SagaCard(
     isTv: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(if (focused) 1.035f else 1f, label = "sagaFocusScale")
@@ -378,7 +385,7 @@ private fun SagaCard(
                 scaleY = scale
             }
             .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick),
+            .coverCard(onClick = onClick, onLongClick = onLongClick),
     ) {
         Box(
             modifier = Modifier
@@ -403,17 +410,33 @@ private fun SagaCard(
                     .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.45f)))),
             )
             if (focused) {
-                Text(
-                    text = "ABRIR",
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 8.sp),
-                    color = Color(0xFF041014),
+                Column(
                     modifier = Modifier
                         .align(Alignment.TopStart)
-                        .padding(7.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(NakamaCyan)
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                )
+                        .padding(7.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = "ABRIR",
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 8.sp),
+                        color = Color(0xFF041014),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(NakamaCyan)
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                    )
+                    if (onLongClick != null) {
+                        Text(
+                            text = "MANTÉN: PORTADA",
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 8.sp),
+                            color = Color.White,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(Color.Black.copy(alpha = 0.65f))
+                                .padding(horizontal = 6.dp, vertical = 2.dp),
+                        )
+                    }
+                }
             }
         }
         Spacer(Modifier.height(6.dp))

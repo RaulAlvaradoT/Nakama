@@ -23,8 +23,8 @@ android {
         applicationId = "com.raulalvarado.nakama"
         minSdk = 28
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "1.2.1"
 
         buildConfigField("String", "API_BASE_URL", "\"https://api-production-380eeb59.up.railway.app/\"")
         buildConfigField("String", "R2_BASE_URL", "\"https://pub-cd22568b56a4438d91ef9f95dc204349.r2.dev\"")

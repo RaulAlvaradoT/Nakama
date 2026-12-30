@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.2.1
+
+- Visor de portadas a pantalla completa desde tarjetas de sagas y arcos.
+- En TV se abre manteniendo pulsado OK sobre una tarjeta enfocada, con aviso visible.
+- En móvil se abre manteniendo pulsada la tarjeta; se cierra tocando o con Atrás.
+- La portada grande usa la versión 1920 y recurre a la normal si falla la carga.
+
 ## 1.2.0
 
 - Vinculación de dispositivos con el PIN del editor: perfiles y progreso requieren un token propio por dispositivo; se eliminó la clave compartida `X-Nakama-Key`.

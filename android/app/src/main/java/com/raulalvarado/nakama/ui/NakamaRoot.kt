@@ -53,6 +53,7 @@ fun NakamaRoot(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var editorTarget by remember { mutableStateOf<ProfileEditorTarget?>(null) }
+    var coverViewer by remember { mutableStateOf<CoverViewerTarget?>(null) }
     val navGate = remember { NavigationGate() }
 
     Box(
@@ -203,6 +204,7 @@ fun NakamaRoot(
                         },
                         onSettings = { go("settings") },
                         onClearError = viewModel::clearError,
+                        onShowCover = { coverViewer = it },
                     )
                 }
 
@@ -214,6 +216,7 @@ fun NakamaRoot(
                         isTv = isTv,
                         onBack = { goBack() },
                         onArc = { arcSlug -> go("arc/$arcSlug") },
+                        onShowCover = { coverViewer = it },
                     )
                 }
 
@@ -297,6 +300,13 @@ fun NakamaRoot(
                     )
                 }
                 }
+            }
+            coverViewer?.let { target ->
+                FullscreenCover(
+                    target = target,
+                    isTv = isTv,
+                    onDismiss = { coverViewer = null },
+                )
             }
         }
 }
