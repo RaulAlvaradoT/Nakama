@@ -1,5 +1,8 @@
 package com.raulalvarado.nakama.data
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.raulalvarado.nakama.BuildConfig
 
 data class EpisodeRef(
@@ -73,6 +76,12 @@ fun SourceDto.displayLabel(): String = buildString {
 object CatalogCache {
     @Volatile
     var version: String = "0"
+
+    /**
+     * Las portadas son personales y solo se muestran en modo dueño.
+     * Al ser estado de Compose, cambiar el modo recompone las pantallas afectadas.
+     */
+    var showCovers: Boolean by mutableStateOf(false)
 }
 
 private fun String.withCatalogVersion(): String {
@@ -83,6 +92,7 @@ private fun String.withCatalogVersion(): String {
 }
 
 fun ArcDto.coverFor(large: Boolean = false): String? {
+    if (!CatalogCache.showCovers) return null
     val base = BuildConfig.R2_BASE_URL.trimEnd('/')
     val key = coverKey
     val url = if (key != null) {
@@ -94,6 +104,7 @@ fun ArcDto.coverFor(large: Boolean = false): String? {
 }
 
 fun SagaDto.coverFor(large: Boolean = false): String? {
+    if (!CatalogCache.showCovers) return null
     val base = BuildConfig.R2_BASE_URL.trimEnd('/')
     val key = coverKey
     val url = if (key != null) {

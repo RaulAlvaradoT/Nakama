@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,13 +55,33 @@ fun NakamaRoot(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var editorTarget by remember { mutableStateOf<ProfileEditorTarget?>(null) }
     var coverViewer by remember { mutableStateOf<CoverViewerTarget?>(null) }
+    var ownerUnlockOpen by remember { mutableStateOf(false) }
     val navGate = remember { NavigationGate() }
+
+    LaunchedEffect(state.ownerMode) {
+        if (state.ownerMode) ownerUnlockOpen = false else coverViewer = null
+    }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(NakamaBg),
     ) {
+            if (ownerUnlockOpen) {
+                OwnerUnlockScreen(
+                    isTv = isTv,
+                    unlocking = state.ownerUnlocking,
+                    error = state.ownerError,
+                    onBack = {
+                        if (!state.ownerUnlocking) {
+                            ownerUnlockOpen = false
+                            viewModel.clearOwnerError()
+                        }
+                    },
+                    onSubmit = viewModel::unlockOwnerMode,
+                )
+                return@Box
+            }
             if (state.selectedProfile == null) {
                 if (state.profilesLoading) {
                     LoadingScreen("Abriendo tu perfil…")
@@ -133,6 +154,10 @@ fun NakamaRoot(
                             onCreateProfile = {
                                 viewModel.clearProfileError()
                                 editorTarget = ProfileEditorTarget.New
+                            },
+                            onOwnerAccess = {
+                                viewModel.clearOwnerError()
+                                ownerUnlockOpen = true
                             },
                         )
                     }
@@ -275,6 +300,11 @@ fun NakamaRoot(
                         onCheckServer = viewModel::checkServer,
                         onCheckUpdate = viewModel::checkForUpdates,
                         onInstallUpdate = viewModel::installUpdate,
+                        onOwnerAccess = {
+                            viewModel.clearOwnerError()
+                            ownerUnlockOpen = true
+                        },
+                        onLockOwner = viewModel::lockOwnerMode,
                     )
                 }
 

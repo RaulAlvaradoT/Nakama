@@ -68,6 +68,18 @@
 - [ ] Móvil: 1 toque muestra/oculta UI; 2 toques ±10 s; 3 toques ±20 s.
 - [ ] Siguiente episodio en móvil sigue en horizontal.
 
+## Modo amigos y modo dueño
+
+- [ ] En una instalación nueva, la app arranca en modo amigos mostrando solo el selector con perfiles locales y el botón “Modo dueño”.
+- [ ] En modo amigos, tarjetas, heroes y pantalla de carga del reproductor usan el fondo genérico “ONE PACE” y no se ven portadas personales.
+- [ ] En modo amigos no aparece el aviso “MANTÉN: PORTADA” ni la pulsación larga abre el visor.
+- [ ] Crear, editar y eliminar perfiles en modo amigos funciona y persiste al reiniciar.
+- [ ] El progreso de un perfil de amigo se guarda solo en el dispositivo.
+- [ ] “Activar modo dueño” pide el PIN; un PIN incorrecto muestra error.
+- [ ] Con el PIN correcto aparecen las portadas personales y los perfiles sincronizados del dueño.
+- [ ] “Volver a modo amigos” oculta las portadas y recupera los perfiles locales.
+- [ ] El modo elegido se conserva al cerrar y abrir la app.
+
 ## Ajustes
 
 - [ ] “Actualizar catálogo” muestra “Actualizando…” y un mensaje posterior.

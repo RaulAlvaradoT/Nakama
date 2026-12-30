@@ -88,7 +88,7 @@ Requisitos:
 - JDK 21.
 - `android/local.properties` con `sdk.dir=C:\\ruta\\al\\Android\\Sdk`.
 
-La app no incluye ninguna clave de API. El PIN solo se solicita al entrar al editor de enlaces; el resto de la app funciona sin código.
+La app no incluye ninguna clave de API. Arranca en modo amigos (sin portadas personales y con perfiles locales); el PIN del editor desbloquea el modo dueño y el editor de enlaces.
 
 - `android/keystore.properties` + `android/keystore/nakama-release.jks` para firmar releases.
 

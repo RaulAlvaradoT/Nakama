@@ -71,7 +71,7 @@ ui/
 
 `NakamaViewModel` expone un único `UiState` con catálogo, perfiles, progreso, estado del servidor y estado de actualizaciones.
 
-- **DataStore** (`ProfileStore`): último perfil, calidad, subtítulos, caché de perfiles y última sincronización.
+- **DataStore** (`ProfileStore`): modo dueño, último perfil, perfiles de dueño y de amigos, calidad, subtítulos y última sincronización.
 - **Room** (`ProgressEntity`): progreso local por perfil y episodio con marca `dirty`.
 - **Archivo** (`filesDir/catalog.json`): último catálogo remoto.
 - **Asset** (`assets/catalog.seed.json`): catálogo offline inicial.
@@ -82,8 +82,15 @@ ui/
 
 - `CatalogRepository` lee primero el catálogo local y comprueba `version.json` en R2. Solo descarga `catalog.json` si cambió la versión y es más nuevo que el local.
 - Si R2 falla, se usa la API de Railway. **Actualizar catálogo** siempre consulta la API para traer cambios del editor al instante.
-- Las portadas se resuelven con `coverFor(large)` a partir de `coverKey` y `R2_BASE_URL`, añadiendo `?v=<versión>` para invalidar cachés.
-- `CoverPreloader` precarga las portadas de tarjeta.
+- Las portadas se resuelven con `coverFor(large)` a partir de `coverKey` y `R2_BASE_URL`, añadiendo `?v=<versión>` para invalidar cachés. En modo amigos `CatalogCache.showCovers` es falso y `coverFor` devuelve `null`, por lo que la app muestra el fondo genérico “ONE PACE” y no descarga portadas de R2.
+- `CoverPreloader` precarga las portadas de tarjeta solo en modo dueño.
+
+### Modo amigos y modo dueño
+
+- La app arranca en **modo amigos**: portadas personales ocultas, sin visor de portadas y con perfiles/progreso guardados solo en el dispositivo.
+- **Ajustes > Modo dueño** (o el botón **Modo dueño** del selector de perfiles) abre una pantalla con teclado numérico para introducir el PIN del editor.
+- Al validar el PIN contra `admin/login`, se activa el modo dueño: `CatalogCache.showCovers = true`, se cargan los perfiles sincronizados y se pueden ver las portadas personales. El modo queda guardado en DataStore hasta pulsar **Volver a modo amigos**.
+- Los perfiles de amigos usan slugs `local-*`, se guardan en DataStore y su progreso vive solo en Room; nunca se envían a la API.
 - `scripts/publish-catalog.js` publica la copia estática en R2.
 
 ### Perfiles
@@ -161,7 +168,8 @@ Tablas: `sagas`, `arcs`, `episodes`, `sources`, `profiles`, `progress`, `setting
 
 ## Límites
 
-- No hay cuentas de usuario; la app accede al catálogo, perfiles y progreso directamente contra la API.
-- El editor de enlaces está protegido por PIN; el PIN no se guarda en el repositorio.
+- No hay cuentas de usuario. En modo dueño, los perfiles y el progreso se comparten entre los dispositivos del dueño a través de la API.
+- En modo amigos, los perfiles y el progreso son locales de cada dispositivo.
+- El modo dueño y el editor de enlaces están protegidos por el PIN; el PIN no se guarda en el repositorio.
 - La app no aloja vídeos: enlaza fuentes públicas de One Pace.
-- Los perfiles y el progreso son compartidos por todos los dispositivos que usan la misma API.
+- Las portadas de R2 siguen siendo accesibles por URL directa si alguien conoce la URL; la app no las muestra ni las solicita en modo amigos.

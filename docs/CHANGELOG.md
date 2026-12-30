@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.2.3
+
+- Modo amigos por defecto: sin portadas personales, sin visor de portadas y con perfiles/progreso locales en el dispositivo.
+- Modo dueño protegido con el PIN del editor: muestra las portadas personales en R2 y sincroniza los perfiles del dueño.
+- Acceso a “Modo dueño” desde el selector de perfiles y desde Ajustes; botón para volver a modo amigos.
+- La app no solicita portadas a R2 ni las precarga en modo amigos.
+- Los perfiles de amigos usan slugs `local-*` y nunca se envían a la API; su progreso queda solo en Room.
+
 ## 1.2.2
 
 - La app ya no pide PIN al abrir ni vincula dispositivos: catálogo, perfiles y progreso funcionan sin código.

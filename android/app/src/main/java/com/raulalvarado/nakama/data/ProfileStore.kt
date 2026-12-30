@@ -20,15 +20,23 @@ class ProfileStore(private val context: Context) {
         val PROFILES_CACHE = stringPreferencesKey("profiles_cache")
         val PROFILES_SYNCED_AT = longPreferencesKey("profiles_synced_at")
         val UPDATE_CHECKED_AT = longPreferencesKey("update_checked_at")
+        val FRIEND_PROFILES_CACHE = stringPreferencesKey("friend_profiles_cache")
+        val FRIEND_LAST_PROFILE = stringPreferencesKey("friend_last_profile")
+        val OWNER_MODE = booleanPreferencesKey("owner_mode")
         fun progressSyncedAt(slug: String) = longPreferencesKey("progress_synced_at_$slug")
     }
 
     val lastProfile: Flow<String?> = context.dataStore.data.map { it[Keys.LAST_PROFILE] }
+    val friendLastProfile: Flow<String?> = context.dataStore.data.map { it[Keys.FRIEND_LAST_PROFILE] }
     val defaultQuality: Flow<String> = context.dataStore.data.map { it[Keys.QUALITY] ?: "auto" }
     val preferSub: Flow<Boolean> = context.dataStore.data.map { it[Keys.PREFER_SUB] ?: true }
 
     val cachedProfiles: Flow<List<ProfileDto>> = context.dataStore.data.map { prefs ->
         decodeProfiles(prefs[Keys.PROFILES_CACHE])
+    }
+
+    val friendProfiles: Flow<List<ProfileDto>> = context.dataStore.data.map { prefs ->
+        decodeProfiles(prefs[Keys.FRIEND_PROFILES_CACHE])
     }
 
     suspend fun profilesSyncedAt(): Long =
@@ -59,6 +67,19 @@ class ProfileStore(private val context: Context) {
         }
     }
 
+    suspend fun setFriendLastProfile(slug: String?) {
+        context.dataStore.edit { prefs ->
+            if (slug == null) prefs.remove(Keys.FRIEND_LAST_PROFILE) else prefs[Keys.FRIEND_LAST_PROFILE] = slug
+        }
+    }
+
+    suspend fun ownerModeNow(): Boolean =
+        context.dataStore.data.first()[Keys.OWNER_MODE] ?: false
+
+    suspend fun setOwnerMode(value: Boolean) {
+        context.dataStore.edit { it[Keys.OWNER_MODE] = value }
+    }
+
     suspend fun setDefaultQuality(quality: String) {
         context.dataStore.edit { it[Keys.QUALITY] = quality }
     }
@@ -70,6 +91,15 @@ class ProfileStore(private val context: Context) {
     suspend fun setCachedProfiles(profiles: List<ProfileDto>) {
         context.dataStore.edit { prefs ->
             prefs[Keys.PROFILES_CACHE] = ApiClient.json.encodeToString(
+                ProfilesResponse.serializer(),
+                ProfilesResponse(profiles),
+            )
+        }
+    }
+
+    suspend fun setFriendProfiles(profiles: List<ProfileDto>) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.FRIEND_PROFILES_CACHE] = ApiClient.json.encodeToString(
                 ProfilesResponse.serializer(),
                 ProfilesResponse(profiles),
             )

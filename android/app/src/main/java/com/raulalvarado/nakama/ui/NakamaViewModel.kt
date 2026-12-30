@@ -6,6 +6,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.raulalvarado.nakama.BuildConfig
 import com.raulalvarado.nakama.NakamaApplication
+import com.raulalvarado.nakama.data.AdminLoginRequest
+import com.raulalvarado.nakama.data.CatalogCache
 import com.raulalvarado.nakama.data.CatalogDto
 import com.raulalvarado.nakama.data.CreateProfileRequest
 import com.raulalvarado.nakama.data.EpisodeDto
@@ -24,6 +26,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
+import java.util.UUID
 
 data class ServerStatusUi(
     val checking: Boolean = false,
@@ -35,6 +39,9 @@ data class ServerStatusUi(
 )
 
 data class UiState(
+    val ownerMode: Boolean = false,
+    val ownerUnlocking: Boolean = false,
+    val ownerError: String? = null,
     val loading: Boolean = true,
     val catalog: CatalogDto? = null,
     val profiles: List<ProfileDto> = emptyList(),
@@ -73,14 +80,31 @@ class NakamaViewModel(application: Application) : AndroidViewModel(application) 
 
     private var progressJob: Job? = null
     private var syncJob: Job? = null
+    private var lastProfileJob: Job? = null
     private var autoOpenDone = false
 
     init {
         loadCatalog()
         autoCheckUpdates()
-        loadProfiles()
         viewModelScope.launch {
-            profileStore.lastProfile.collect { slug ->
+            val owner = runCatching { profileStore.ownerModeNow() }.getOrDefault(false)
+            CatalogCache.showCovers = owner
+            _state.update { it.copy(ownerMode = owner, profilesLoading = true) }
+            observeLastProfile(owner)
+            if (owner) {
+                _state.value.catalog?.let { coverPreloader.preload(it) }
+                loadProfiles()
+            } else {
+                loadFriendProfiles()
+            }
+        }
+    }
+
+    private fun observeLastProfile(owner: Boolean) {
+        lastProfileJob?.cancel()
+        lastProfileJob = viewModelScope.launch {
+            val flow = if (owner) profileStore.lastProfile else profileStore.friendLastProfile
+            flow.collect { slug ->
                 _state.update { it.copy(lastProfileSlug = slug) }
                 tryOpenLastProfile()
             }
@@ -104,7 +128,9 @@ class NakamaViewModel(application: Application) : AndroidViewModel(application) 
             selectProfile(profile)
         } else {
             _state.update { it.copy(lastProfileSlug = null) }
-            viewModelScope.launch { profileStore.setLastProfile(null) }
+            viewModelScope.launch {
+                if (_state.value.ownerMode) profileStore.setLastProfile(null) else profileStore.setFriendLastProfile(null)
+            }
         }
     }
 
@@ -137,7 +163,27 @@ class NakamaViewModel(application: Application) : AndroidViewModel(application) 
         loadCatalog()
     }
 
+    private fun loadFriendProfiles() {
+        viewModelScope.launch {
+            _state.update { it.copy(profilesLoading = true) }
+            val profiles = runCatching { profileStore.friendProfiles.first() }.getOrDefault(emptyList())
+            val last = runCatching { profileStore.friendLastProfile.first() }.getOrNull()
+            _state.update {
+                it.copy(
+                    profiles = profiles,
+                    lastProfileSlug = last,
+                    profilesLoading = false,
+                )
+            }
+            tryOpenLastProfile()
+        }
+    }
+
     private fun loadProfiles(force: Boolean = false) {
+        if (!_state.value.ownerMode) {
+            loadFriendProfiles()
+            return
+        }
         viewModelScope.launch {
             _state.update { it.copy(profilesLoading = true) }
 
@@ -220,6 +266,7 @@ class NakamaViewModel(application: Application) : AndroidViewModel(application) 
 
     fun selectProfile(profile: ProfileDto) {
         autoOpenDone = true
+        val ownerMode = _state.value.ownerMode
         progressJob?.cancel()
         syncJob?.cancel()
         _state.update {
@@ -230,24 +277,28 @@ class NakamaViewModel(application: Application) : AndroidViewModel(application) 
                 syncMessage = null,
             )
         }
-        viewModelScope.launch { profileStore.setLastProfile(profile.slug) }
+        viewModelScope.launch {
+            if (ownerMode) profileStore.setLastProfile(profile.slug) else profileStore.setFriendLastProfile(profile.slug)
+        }
 
         // El progreso local se muestra de inmediato; la sincronización remota
-        // ocurre en segundo plano para no bloquear la interfaz si Railway duerme.
+        // solo existe en modo dueño para no exponer datos de los amigos.
         progressJob = viewModelScope.launch {
             progressRepository.observe(profile.slug).collect { list ->
                 _state.update { it.copy(progress = list.associateBy { item -> item.episodeKey }) }
             }
         }
-        syncJob = viewModelScope.launch {
-            val now = System.currentTimeMillis()
-            val lastSync = runCatching { profileStore.progressSyncedAt(profile.slug) }.getOrDefault(0L)
-            if (now - lastSync > PROGRESS_REFRESH_INTERVAL_MS) {
-                if (progressRepository.sync(profile.slug)) {
-                    profileStore.setProgressSyncedAt(profile.slug, now)
+        if (ownerMode) {
+            syncJob = viewModelScope.launch {
+                val now = System.currentTimeMillis()
+                val lastSync = runCatching { profileStore.progressSyncedAt(profile.slug) }.getOrDefault(0L)
+                if (now - lastSync > PROGRESS_REFRESH_INTERVAL_MS) {
+                    if (progressRepository.sync(profile.slug)) {
+                        profileStore.setProgressSyncedAt(profile.slug, now)
+                    }
+                } else {
+                    runCatching { progressRepository.push(profile.slug) }
                 }
-            } else {
-                runCatching { progressRepository.push(profile.slug) }
             }
         }
     }
@@ -264,11 +315,16 @@ class NakamaViewModel(application: Application) : AndroidViewModel(application) 
     fun clearProgress() {
         val profile = _state.value.selectedProfile ?: return
         if (_state.value.progressClearing) return
+        val ownerMode = _state.value.ownerMode
         viewModelScope.launch {
             _state.update { it.copy(progressClearing = true, error = null) }
-            runCatching { progressRepository.clear(profile.slug) }
+            runCatching {
+                if (ownerMode) progressRepository.clear(profile.slug) else progressRepository.clearLocal(profile.slug)
+            }
                 .onSuccess {
-                    runCatching { profileStore.setProgressSyncedAt(profile.slug, System.currentTimeMillis()) }
+                    if (ownerMode) {
+                        runCatching { profileStore.setProgressSyncedAt(profile.slug, System.currentTimeMillis()) }
+                    }
                     _state.update {
                         it.copy(
                             progress = emptyMap(),
@@ -296,6 +352,10 @@ class NakamaViewModel(application: Application) : AndroidViewModel(application) 
         val name = displayName.trim()
         if (name.isBlank()) {
             _state.update { it.copy(profileError = "Escribe un nombre para el perfil") }
+            return
+        }
+        if (!_state.value.ownerMode) {
+            createLocalProfile(name, avatarKey, onCreated)
             return
         }
         viewModelScope.launch {
@@ -330,6 +390,33 @@ class NakamaViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    private fun createLocalProfile(
+        name: String,
+        avatarKey: String,
+        onCreated: (ProfileDto) -> Unit,
+    ) {
+        viewModelScope.launch {
+            _state.update { it.copy(profileSaving = true, profileError = null) }
+            val current = _state.value.profiles
+            val profile = ProfileDto(
+                slug = "local-" + UUID.randomUUID().toString().take(8),
+                displayName = name,
+                avatarKey = avatarKey,
+                color = LOCAL_PROFILE_COLORS[current.size % LOCAL_PROFILE_COLORS.size],
+            )
+            val updated = current + profile
+            _state.update {
+                it.copy(
+                    profiles = updated,
+                    profileSaving = false,
+                    profileError = null,
+                )
+            }
+            profileStore.setFriendProfiles(updated)
+            onCreated(profile)
+        }
+    }
+
     fun updateProfile(
         profile: ProfileDto,
         displayName: String,
@@ -339,6 +426,24 @@ class NakamaViewModel(application: Application) : AndroidViewModel(application) 
         val name = displayName.trim()
         if (name.isBlank()) {
             _state.update { it.copy(profileError = "Escribe un nombre para el perfil") }
+            return
+        }
+        if (!_state.value.ownerMode) {
+            viewModelScope.launch {
+                _state.update { it.copy(profileSaving = true, profileError = null) }
+                val updated = profile.copy(displayName = name, avatarKey = avatarKey)
+                val profiles = _state.value.profiles.map { if (it.slug == updated.slug) updated else it }
+                _state.update { current ->
+                    current.copy(
+                        profiles = profiles,
+                        selectedProfile = if (current.selectedProfile?.slug == updated.slug) updated else current.selectedProfile,
+                        profileSaving = false,
+                        profileError = null,
+                    )
+                }
+                profileStore.setFriendProfiles(profiles)
+                onUpdated(updated)
+            }
             return
         }
         viewModelScope.launch {
@@ -372,6 +477,28 @@ class NakamaViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun deleteProfile(profile: ProfileDto, onDeleted: () -> Unit = {}) {
+        if (!_state.value.ownerMode) {
+            viewModelScope.launch {
+                _state.update { it.copy(profileSaving = true, profileError = null) }
+                val remaining = _state.value.profiles.filterNot { it.slug == profile.slug }
+                _state.update { current ->
+                    current.copy(
+                        profiles = remaining,
+                        selectedProfile = current.selectedProfile?.takeIf { it.slug != profile.slug },
+                        profileSaving = false,
+                        profileError = null,
+                    )
+                }
+                profileStore.setFriendProfiles(remaining)
+                progressRepository.clearLocal(profile.slug)
+                if (_state.value.lastProfileSlug == profile.slug) {
+                    _state.update { it.copy(lastProfileSlug = null) }
+                    profileStore.setFriendLastProfile(null)
+                }
+                onDeleted()
+            }
+            return
+        }
         viewModelScope.launch {
             _state.update { it.copy(profileSaving = true, profileError = null) }
             runCatching {
@@ -427,13 +554,15 @@ class NakamaViewModel(application: Application) : AndroidViewModel(application) 
 
     fun toggleWatched(episodeKey: String, watched: Boolean) {
         val profile = _state.value.selectedProfile ?: return
+        val ownerMode = _state.value.ownerMode
         viewModelScope.launch {
             progressRepository.toggleWatched(profile.slug, episodeKey, watched)
-            progressRepository.push(profile.slug)
+            if (ownerMode) progressRepository.push(profile.slug)
         }
     }
 
     fun flushProgress() {
+        if (!_state.value.ownerMode) return
         val profile = _state.value.selectedProfile ?: return
         viewModelScope.launch { runCatching { progressRepository.push(profile.slug) } }
     }
@@ -475,6 +604,10 @@ class NakamaViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun syncNow() {
+        if (!_state.value.ownerMode) {
+            _state.update { it.copy(syncMessage = "Modo amigos: el progreso se guarda solo en este dispositivo.") }
+            return
+        }
         val profile = _state.value.selectedProfile ?: return
         if (_state.value.syncing) return
         viewModelScope.launch {
@@ -618,6 +751,91 @@ class NakamaViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun unlockOwnerMode(code: String) {
+        if (_state.value.ownerUnlocking) return
+        if (code.length !in 4..8) {
+            _state.update { it.copy(ownerError = "El PIN debe tener entre 4 y 8 dígitos") }
+            return
+        }
+        viewModelScope.launch {
+            _state.update { it.copy(ownerUnlocking = true, ownerError = null) }
+            runCatching {
+                com.raulalvarado.nakama.data.ApiClient.api.adminLogin(AdminLoginRequest(code))
+            }.onSuccess { response ->
+                if (response.token.isNullOrBlank()) {
+                    _state.update {
+                        it.copy(ownerUnlocking = false, ownerError = "El servidor no devolvió un token")
+                    }
+                    return@onSuccess
+                }
+                profileStore.setOwnerMode(true)
+                CatalogCache.showCovers = true
+                autoOpenDone = false
+                progressJob?.cancel()
+                progressJob = null
+                syncJob?.cancel()
+                syncJob = null
+                _state.update {
+                    it.copy(
+                        ownerMode = true,
+                        ownerUnlocking = false,
+                        ownerError = null,
+                        profiles = emptyList(),
+                        selectedProfile = null,
+                        lastProfileSlug = null,
+                        progress = emptyMap(),
+                        profilesLoading = true,
+                        syncMessage = null,
+                    )
+                }
+                observeLastProfile(true)
+                loadProfiles(force = true)
+                _state.value.catalog?.let { coverPreloader.preload(it) }
+            }.onFailure { error ->
+                val message = when (error) {
+                    is HttpException -> when (error.code()) {
+                        401 -> "PIN incorrecto"
+                        429 -> "Demasiados intentos. Espera unos minutos."
+                        else -> "Error del servidor (${error.code()})"
+                    }
+                    else -> "No se pudo conectar con el servidor"
+                }
+                _state.update { it.copy(ownerUnlocking = false, ownerError = message) }
+            }
+        }
+    }
+
+    fun lockOwnerMode() {
+        viewModelScope.launch {
+            profileStore.setOwnerMode(false)
+            CatalogCache.showCovers = false
+            autoOpenDone = false
+            progressJob?.cancel()
+            progressJob = null
+            syncJob?.cancel()
+            syncJob = null
+            _state.update {
+                it.copy(
+                    ownerMode = false,
+                    ownerUnlocking = false,
+                    ownerError = null,
+                    profiles = emptyList(),
+                    selectedProfile = null,
+                    lastProfileSlug = null,
+                    progress = emptyMap(),
+                    profilesLoading = true,
+                    syncMessage = null,
+                )
+            }
+            observeLastProfile(false)
+            loadFriendProfiles()
+        }
+    }
+
+    fun clearOwnerError() {
+        _state.update { it.copy(ownerError = null) }
+    }
+
     fun clearError() {
         _state.update { it.copy(error = null) }
     }
@@ -626,5 +844,8 @@ class NakamaViewModel(application: Application) : AndroidViewModel(application) 
         private const val PROFILE_REFRESH_INTERVAL_MS = 24L * 60 * 60 * 1000
         private const val PROGRESS_REFRESH_INTERVAL_MS = 24L * 60 * 60 * 1000
         private const val UPDATE_CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
+        private val LOCAL_PROFILE_COLORS = listOf(
+            "#E11D2E", "#38BDF8", "#F6C453", "#34D399", "#A78BFA", "#FB7185",
+        )
     }
 }

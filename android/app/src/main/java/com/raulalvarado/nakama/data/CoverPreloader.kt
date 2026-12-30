@@ -11,6 +11,7 @@ import coil.request.ImageRequest
  */
 class CoverPreloader(private val context: Context) {
     fun preload(catalog: CatalogDto) {
+        if (!CatalogCache.showCovers) return
         val urls = buildList {
             for (saga in catalog.sagas) {
                 saga.coverFor(large = false)?.let(::add)

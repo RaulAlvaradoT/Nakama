@@ -47,6 +47,8 @@ fun SettingsScreen(
     onCheckServer: () -> Unit,
     onCheckUpdate: () -> Unit,
     onInstallUpdate: () -> Unit,
+    onOwnerAccess: () -> Unit,
+    onLockOwner: () -> Unit,
 ) {
     val horizontal = if (isTv) 64.dp else 20.dp
     var confirmClear by remember { mutableStateOf(false) }
@@ -117,6 +119,32 @@ fun SettingsScreen(
                         }
                     }
                     NakamaSecondaryButton("Cambiar", onSwitchProfile, isTv)
+                }
+            }
+
+            SettingsSection("Modo dueño") {
+                Text(
+                    text = if (state.ownerMode) {
+                        "Modo dueño activo: se muestran las portadas personales y tus perfiles sincronizados."
+                    } else {
+                        "Modo amigos: sin portadas personales y con perfiles guardados solo en este dispositivo."
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = NakamaMuted,
+                )
+                Spacer(Modifier.height(10.dp))
+                if (state.ownerMode) {
+                    NakamaSecondaryButton(
+                        text = "Volver a modo amigos",
+                        onClick = onLockOwner,
+                        isTv = isTv,
+                    )
+                } else {
+                    NakamaPrimaryButton(
+                        text = "Activar modo dueño",
+                        onClick = onOwnerAccess,
+                        isTv = isTv,
+                    )
                 }
             }
 

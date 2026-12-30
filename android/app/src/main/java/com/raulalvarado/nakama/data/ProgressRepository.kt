@@ -159,6 +159,10 @@ class ProgressRepository(
         dao.clearProfile(profile)
     }
 
+    suspend fun clearLocal(profile: String) {
+        dao.clearProfile(profile)
+    }
+
     private fun parseIso(value: String?): Long {
         if (value.isNullOrBlank()) return 0
         return runCatching { OffsetDateTime.parse(value).toInstant().toEpochMilli() }.getOrDefault(0)

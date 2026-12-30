@@ -56,6 +56,7 @@ fun ProfileScreen(
     onSelect: (ProfileDto) -> Unit,
     onEditProfile: (ProfileDto) -> Unit,
     onCreateProfile: () -> Unit,
+    onOwnerAccess: () -> Unit,
 ) {
     val focusRequester = remember { FocusRequester() }
     RequestTvFocus(focusRequester, isTv, profiles.firstOrNull()?.slug ?: "add-profile")
@@ -136,6 +137,15 @@ fun ProfileScreen(
                 }
             }
         }
+
+        NakamaSecondaryButton(
+            text = "Modo dueño",
+            onClick = onOwnerAccess,
+            isTv = isTv,
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = if (isTv) 18.dp else 10.dp),
+        )
     }
 }
 
