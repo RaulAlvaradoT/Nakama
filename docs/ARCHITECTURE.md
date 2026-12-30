@@ -52,7 +52,6 @@ ui/
   PlayerSeaSlider.kt     Barra del mar
   SourceChip.kt          Selector de fuente
   SettingsScreen.kt      Ajustes, sincronización y actualizaciones
-  PairingScreen.kt       Vinculación del dispositivo con PIN
   CoverViewer.kt         Visor de portadas a pantalla completa
   CoverPress.kt          Detección de pulsación corta/larga en tarjetas
   Components.kt          Navegación, botones y avisos
@@ -123,23 +122,14 @@ ui/
 - La app comprueba novedades automáticamente como máximo una vez al día y muestra un punto dorado discreto en el icono de Ajustes de Inicio cuando hay actualización.
 - El repositorio debe ser público para que GitHub Releases se pueda descargar sin credenciales.
 
-### Vinculación de dispositivos
-
-- La primera vez en cada dispositivo, `PairingScreen` pide el PIN del editor (4 a 8 dígitos) y lo envía a `POST /api/v1/auth/pair`.
-- El servidor valida el PIN contra el hash de administración y crea un dispositivo con un token aleatorio; solo guarda el hash SHA-256 del token.
-- La app guarda el token en DataStore. El interceptor de `ApiClient` añade `Authorization: Bearer <token>` a las peticiones que no llevan otro `Authorization` (las del editor llevan su propio JWT).
-- `requireDevice` protege perfiles y progreso, tanto lectura como escritura. El catálogo, las portadas y `/health` siguen siendo públicos.
-- El editor puede listar y revocar dispositivos desde los endpoints de administración.
-
 ## Backend
 
 - `src/index.js`: middlewares, rate limit, rutas y arranque.
 - `src/routes/catalog.js`: catálogo y versión.
 - `src/routes/profiles.js`: CRUD de perfiles.
 - `src/routes/progress.js`: progreso y borrado.
-- `src/routes/admin.js`: login con PIN, episodios, fuentes, portadas, dispositivos y publicación del catálogo.
-- `src/routes/auth.js`: vinculación de dispositivos con PIN.
-- `src/security.js`: hash del PIN, tokens de dispositivo y operaciones sobre `devices`.
+- `src/routes/admin.js`: login con PIN, episodios, fuentes, portadas y publicación del catálogo.
+- `src/security.js`: hash y verificación del PIN del editor.
 - `src/r2.js`: subida de `catalog.json` y `version.json` a R2 mediante S3.
 - `src/catalog.js`: consultas SQL, agrupación y caché por versión.
 - `src/seed.js`: importa `data/catalog.seed.json` si la base está vacía.
@@ -171,7 +161,7 @@ Tablas: `sagas`, `arcs`, `episodes`, `sources`, `profiles`, `progress`, `setting
 
 ## Límites
 
-- La escritura y lectura de perfiles/progreso requiere un dispositivo vinculado con token propio; no hay cuentas de usuario.
-- El editor está protegido por el mismo PIN usado para vincular dispositivos; el PIN no se guarda en el repositorio.
+- No hay cuentas de usuario; la app accede al catálogo, perfiles y progreso directamente contra la API.
+- El editor de enlaces está protegido por PIN; el PIN no se guarda en el repositorio.
 - La app no aloja vídeos: enlaza fuentes públicas de One Pace.
-- Los perfiles y el progreso son compartidos por todos los dispositivos vinculados a la misma API.
+- Los perfiles y el progreso son compartidos por todos los dispositivos que usan la misma API.

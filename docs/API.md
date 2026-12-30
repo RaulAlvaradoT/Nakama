@@ -8,18 +8,21 @@ https://api-production-380eeb59.up.railway.app
 
 ## Autenticación
 
-- Cada dispositivo se vincula una vez con el PIN del editor (`POST /api/v1/auth/pair`) y recibe un token propio.
-- Perfiles y progreso, tanto lectura como escritura, requieren `Authorization: Bearer <token de dispositivo>`.
-- Las rutas de administración usan `Authorization: Bearer <JWT de administrador>`.
+- Catálogo, perfiles y progreso no requieren código de acceso.
+- Las rutas de administración (editor de enlaces) usan `Authorization: Bearer <JWT de administrador>` y se obtienen con el PIN del editor.
 - El PIN se configura en Railway (`ADMIN_PIN` como valor inicial) y se guarda cifrado en la base; no se documenta en el repositorio.
-- `/health`, `/api/v1/catalog`, `/api/v1/catalog/version` y `/api/v1/auth/pair` no requieren token de dispositivo.
 
 Cabeceras habituales:
 
 ```http
 Accept: application/json
 Content-Type: application/json
-Authorization: Bearer <token>
+```
+
+Para administración:
+
+```http
+Authorization: Bearer <token de administrador>
 ```
 
 ## Catálogo
@@ -47,33 +50,9 @@ Devuelve el catálogo completo con sagas, arcos, episodios y fuentes, incluyendo
 
 La app usa una copia estática en R2 (`catalog.json` y `version.json`) para el arranque normal. Estos endpoints se usan al pulsar **Actualizar catálogo** y desde el editor. Tras cambiar el catálogo en producción, ejecuta `scripts/publish-catalog.js` para actualizar la copia de R2.
 
-## Vinculación de dispositivos
-
-### `POST /api/v1/auth/pair`
-
-Requiere el PIN del editor. Limitado a 12 intentos cada 15 minutos.
-
-```json
-{
-  "code": "123456",
-  "label": "Fire TV"
-}
-```
-
-Devuelve un token de dispositivo; el servidor solo guarda su hash SHA-256.
-
-```json
-{
-  "token": "<token>",
-  "deviceId": 1
-}
-```
-
 ## Perfiles
 
 ### `GET /api/v1/profiles`
-
-Requiere token de dispositivo.
 
 ```json
 {
@@ -90,8 +69,6 @@ Requiere token de dispositivo.
 
 ### `POST /api/v1/profiles`
 
-Requiere token de dispositivo.
-
 ```json
 {
   "displayName": "Nuevo perfil",
@@ -104,7 +81,7 @@ Requiere token de dispositivo.
 
 ### `PATCH /api/v1/profiles/:slug`
 
-Requiere token de dispositivo. Permite cambiar nombre, avatar y color.
+Permite cambiar nombre, avatar y color.
 
 ```json
 {
@@ -115,7 +92,7 @@ Requiere token de dispositivo. Permite cambiar nombre, avatar y color.
 
 ### `DELETE /api/v1/profiles/:slug`
 
-Requiere token de dispositivo. Borra el perfil y su progreso en cascada.
+Borra el perfil y su progreso en cascada.
 
 ### `PATCH /api/v1/profiles/:slug/avatar`
 
@@ -128,8 +105,6 @@ Ruta de compatibilidad para versiones antiguas:
 ## Progreso
 
 ### `GET /api/v1/progress/:profileSlug`
-
-Requiere token de dispositivo.
 
 ```json
 {
@@ -148,8 +123,6 @@ Requiere token de dispositivo.
 
 ### `PUT /api/v1/progress/:profileSlug`
 
-Requiere token de dispositivo.
-
 ```json
 {
   "items": [
@@ -165,7 +138,7 @@ Requiere token de dispositivo.
 
 ### `DELETE /api/v1/progress/:profileSlug`
 
-Requiere token de dispositivo. Borra todo el progreso del perfil.
+Borra todo el progreso del perfil.
 
 ## Administración
 
@@ -188,14 +161,6 @@ Configura el PIN si aún no existe.
 ### `POST /api/v1/admin/change-pin`
 
 Cambia el PIN usando el token de administrador.
-
-### `GET /api/v1/admin/devices`
-
-Lista los dispositivos vinculados con su etiqueta y fechas de creación/último uso.
-
-### `DELETE /api/v1/admin/devices/:id`
-
-Revoca un dispositivo. Su token deja de funcionar inmediatamente.
 
 ### `POST /api/v1/admin/publish-catalog`
 
@@ -265,10 +230,10 @@ Ambos endpoints actualizan la versión del catálogo para que la app lo refresqu
 ## Códigos de error habituales
 
 - `400`: datos inválidos.
-- `401`: token de dispositivo o administrador incorrecto.
-- `404`: perfil, arco, saga, episodio, fuente o dispositivo inexistente.
+- `401`: token de administrador incorrecto.
+- `404`: perfil, arco, saga, episodio o fuente inexistente.
 - `409`: recurso duplicado (por ejemplo, episodio ya existente) o PIN no configurado.
-- `429`: demasiados intentos de vinculación o login.
+- `429`: demasiados intentos de login.
 - `500`: error interno; en producción no devuelve el detalle técnico.
 - `503`: R2 no configurado en el servidor para publicar el catálogo.
 

@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { query } from '../db.js';
-import { requireDevice } from '../middleware/auth.js';
 import { asyncHandler } from '../utils/async-handler.js';
 
 export const profilesRouter = Router();
@@ -85,7 +84,6 @@ async function updateProfile(req, res, body) {
 
 profilesRouter.get(
   '/profiles',
-  requireDevice,
   asyncHandler(async (_req, res) => {
     const { rows } = await query(`
       SELECT slug, display_name, avatar_key, color
@@ -99,7 +97,6 @@ profilesRouter.get(
 
 profilesRouter.post(
   '/profiles',
-  requireDevice,
   asyncHandler(async (req, res) => {
     const parsed = createSchema.safeParse(req.body ?? {});
     if (!parsed.success) {
@@ -124,20 +121,17 @@ profilesRouter.post(
 
 profilesRouter.patch(
   '/profiles/:slug',
-  requireDevice,
   asyncHandler(async (req, res) => updateProfile(req, res, req.body))
 );
 
 // Compatibilidad con versiones anteriores de la app.
 profilesRouter.patch(
   '/profiles/:slug/avatar',
-  requireDevice,
   asyncHandler(async (req, res) => updateProfile(req, res, { avatarKey: req.body?.avatarKey }))
 );
 
 profilesRouter.delete(
   '/profiles/:slug',
-  requireDevice,
   asyncHandler(async (req, res) => {
     const { rows } = await query(
       'DELETE FROM profiles WHERE slug = $1 RETURNING slug',

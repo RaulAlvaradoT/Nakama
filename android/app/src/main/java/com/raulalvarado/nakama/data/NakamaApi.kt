@@ -97,18 +97,11 @@ interface NakamaApi {
         @Path("id") id: Int,
     ): OkResponse
 
-    @POST("api/v1/auth/pair")
-    suspend fun pairDevice(@Body body: PairRequest): PairResponse
 
     @POST("api/v1/admin/publish-catalog")
     suspend fun publishCatalog(
         @Header("Authorization") authorization: String,
     ): PublishCatalogResponse
-}
-
-object DeviceSession {
-    @Volatile
-    var token: String? = null
 }
 
 object ApiClient {
@@ -124,14 +117,10 @@ object ApiClient {
         .readTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
         .addInterceptor { chain ->
-            val original = chain.request()
-            val builder = original.newBuilder()
+            val request = chain.request().newBuilder()
                 .header("Accept", "application/json")
-            val token = DeviceSession.token
-            if (!token.isNullOrBlank() && original.header("Authorization") == null) {
-                builder.header("Authorization", "Bearer $token")
-            }
-            chain.proceed(builder.build())
+                .build()
+            chain.proceed(request)
         }
         .build()
 

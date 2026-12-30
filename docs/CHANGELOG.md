@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.2.2
+
+- La app ya no pide PIN al abrir ni vincula dispositivos: catálogo, perfiles y progreso funcionan sin código.
+- El PIN queda reservado únicamente para el editor de enlaces.
+- Se eliminaron la pantalla de vinculación y la autenticación por token de dispositivo.
+
 ## 1.2.1
 
 - Visor de portadas a pantalla completa desde tarjetas de sagas y arcos.

@@ -68,21 +68,13 @@
 - [ ] Móvil: 1 toque muestra/oculta UI; 2 toques ±10 s; 3 toques ±20 s.
 - [ ] Siguiente episodio en móvil sigue en horizontal.
 
-## Vinculación y seguridad
-
-- [ ] En un dispositivo nuevo, la app muestra la pantalla de vinculación antes del selector de perfiles.
-- [ ] Un PIN incorrecto muestra “PIN incorrecto” y no permite continuar.
-- [ ] Con el PIN correcto, el dispositivo queda vinculado y la app pide el PIN solo una vez.
-- [ ] Tras cerrar y abrir la app, el dispositivo sigue vinculado.
-- [ ] Sin token de dispositivo, perfiles y progreso devuelven `401`.
-- [ ] Un token revocado desde administración deja de funcionar.
-
 ## Ajustes
 
 - [ ] “Actualizar catálogo” muestra “Actualizando…” y un mensaje posterior.
 - [ ] “Sincronizar ahora” muestra “Sincronizando…” y luego “Sincronizado” (o el error de conexión).
 - [ ] “Limpiar progreso” pide confirmación y borra el progreso del perfil.
-- [ ] El editor de enlaces abre con PIN.
+- [ ] La app abre catálogo, perfiles y progreso sin pedir PIN.
+- [ ] El editor de enlaces pide PIN al entrar.
 - [ ] El botón Buscar sigue disponible desde Ajustes.
 - [ ] En el editor móvil, “Publicar catálogo en R2” muestra la versión publicada o un error claro si faltan credenciales R2.
 

@@ -8,10 +8,8 @@ import com.raulalvarado.nakama.BuildConfig
 import com.raulalvarado.nakama.NakamaApplication
 import com.raulalvarado.nakama.data.CatalogDto
 import com.raulalvarado.nakama.data.CreateProfileRequest
-import com.raulalvarado.nakama.data.DeviceSession
 import com.raulalvarado.nakama.data.EpisodeDto
 import com.raulalvarado.nakama.data.EpisodeRef
-import com.raulalvarado.nakama.data.PairRequest
 import com.raulalvarado.nakama.data.ProfileDto
 import com.raulalvarado.nakama.data.ProgressEntity
 import com.raulalvarado.nakama.data.UpdateInfo
@@ -26,7 +24,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import retrofit2.HttpException
 
 data class ServerStatusUi(
     val checking: Boolean = false,
@@ -38,10 +35,6 @@ data class ServerStatusUi(
 )
 
 data class UiState(
-    val pairingChecked: Boolean = false,
-    val paired: Boolean = false,
-    val pairing: Boolean = false,
-    val pairingError: String? = null,
     val loading: Boolean = true,
     val catalog: CatalogDto? = null,
     val profiles: List<ProfileDto> = emptyList(),
@@ -85,16 +78,7 @@ class NakamaViewModel(application: Application) : AndroidViewModel(application) 
     init {
         loadCatalog()
         autoCheckUpdates()
-        viewModelScope.launch {
-            val token = runCatching { profileStore.deviceTokenNow() }.getOrNull()
-            if (token.isNullOrBlank()) {
-                _state.update { it.copy(pairingChecked = true, paired = false, profilesLoading = false) }
-            } else {
-                DeviceSession.token = token
-                _state.update { it.copy(pairingChecked = true, paired = true) }
-                loadProfiles()
-            }
-        }
+        loadProfiles()
         viewModelScope.launch {
             profileStore.lastProfile.collect { slug ->
                 _state.update { it.copy(lastProfileSlug = slug) }
@@ -527,56 +511,6 @@ class NakamaViewModel(application: Application) : AndroidViewModel(application) 
                     },
                 )
             }
-        }
-    }
-
-    fun pairDevice(code: String) {
-        if (_state.value.pairing) return
-        if (code.length !in 4..8) {
-            _state.update { it.copy(pairingError = "El PIN debe tener entre 4 y 8 dígitos") }
-            return
-        }
-        viewModelScope.launch {
-            _state.update { it.copy(pairing = true, pairingError = null) }
-            runCatching {
-                com.raulalvarado.nakama.data.ApiClient.api.pairDevice(PairRequest(code = code))
-            }
-                .onSuccess { response ->
-                    val token = response.token
-                    if (token.isNullOrBlank()) {
-                        _state.update {
-                            it.copy(
-                                pairing = false,
-                                pairingError = "El servidor no devolvió un token",
-                            )
-                        }
-                        return@onSuccess
-                    }
-                    DeviceSession.token = token
-                    profileStore.setDeviceToken(token)
-                    _state.update {
-                        it.copy(
-                            pairing = false,
-                            paired = true,
-                            pairingError = null,
-                            profilesLoading = true,
-                        )
-                    }
-                    loadProfiles()
-                }
-                .onFailure { error ->
-                    val message = when (error) {
-                        is HttpException -> when (error.code()) {
-                            400 -> "PIN inválido"
-                            401 -> "PIN incorrecto"
-                            409 -> "El PIN aún no está configurado"
-                            429 -> "Demasiados intentos. Espera unos minutos."
-                            else -> "Error del servidor (${error.code()})"
-                        }
-                        else -> "No se pudo conectar con el servidor"
-                    }
-                    _state.update { it.copy(pairing = false, pairingError = message) }
-                }
         }
     }
 

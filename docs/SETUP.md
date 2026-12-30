@@ -45,7 +45,7 @@ Variables principales (`server/.env`):
 | `DATABASE_URL` | PostgreSQL |
 | `PGSSL` | `true` si el proveedor exige SSL |
 | `JWT_SECRET` | Firma de tokens de administrador (32+ caracteres) |
-| `ADMIN_PIN` | PIN inicial del editor y de vinculación de dispositivos |
+| `ADMIN_PIN` | PIN inicial del editor de enlaces |
 | `CORS_ORIGIN` | Opcional: orígenes permitidos separados por coma; vacío = sin CORS web |
 | `R2_PUBLIC_URL` | Base pública de portadas y catálogo |
 | `COVER_LARGE_BASE` | Base opcional de portadas 1920 |
@@ -88,7 +88,7 @@ Requisitos:
 - JDK 21.
 - `android/local.properties` con `sdk.dir=C:\\ruta\\al\\Android\\Sdk`.
 
-La app no incluye ninguna clave de API. Al abrirla por primera vez en un dispositivo pide el PIN del editor para vincularlo y guarda un token propio en DataStore.
+La app no incluye ninguna clave de API. El PIN solo se solicita al entrar al editor de enlaces; el resto de la app funciona sin código.
 
 - `android/keystore.properties` + `android/keystore/nakama-release.jks` para firmar releases.
 

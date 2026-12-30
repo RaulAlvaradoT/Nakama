@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { query, withTransaction } from '../db.js';
-import { requireDevice } from '../middleware/auth.js';
 import { asyncHandler } from '../utils/async-handler.js';
 
 export const progressRouter = Router();
@@ -24,7 +23,6 @@ async function findProfile(slug) {
 
 progressRouter.get(
   '/progress/:profileSlug',
-  requireDevice,
   asyncHandler(async (req, res) => {
     const profile = await findProfile(req.params.profileSlug);
     if (!profile) return res.status(404).json({ error: 'Perfil no encontrado' });
@@ -51,7 +49,6 @@ progressRouter.get(
 
 progressRouter.delete(
   '/progress/:profileSlug',
-  requireDevice,
   asyncHandler(async (req, res) => {
     const profile = await findProfile(req.params.profileSlug);
     if (!profile) return res.status(404).json({ error: 'Perfil no encontrado' });
@@ -63,7 +60,6 @@ progressRouter.delete(
 
 progressRouter.put(
   '/progress/:profileSlug',
-  requireDevice,
   asyncHandler(async (req, res) => {
     const parsed = payloadSchema.safeParse(req.body);
     if (!parsed.success) {

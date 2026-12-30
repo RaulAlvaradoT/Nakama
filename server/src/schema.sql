@@ -93,14 +93,6 @@ CREATE TABLE IF NOT EXISTS settings (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE IF NOT EXISTS devices (
-  id           SERIAL PRIMARY KEY,
-  token_hash   TEXT NOT NULL UNIQUE,
-  label        TEXT NOT NULL DEFAULT 'Android',
-  created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
 CREATE INDEX IF NOT EXISTS idx_arcs_saga_order ON arcs(saga_id, order_index);
 CREATE INDEX IF NOT EXISTS idx_episodes_arc_order ON episodes(arc_id, order_index);
 CREATE INDEX IF NOT EXISTS idx_sources_episode_priority ON sources(episode_id, priority);

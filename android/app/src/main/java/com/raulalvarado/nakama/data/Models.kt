@@ -113,17 +113,6 @@ data class HealthResponse(
     val error: String? = null,
 )
 
-@Serializable
-data class PairRequest(
-    val code: String,
-    val label: String = "Android",
-)
-
-@Serializable
-data class PairResponse(
-    val token: String? = null,
-    val deviceId: Int? = null,
-)
 
 @Serializable
 data class PublishCatalogResponse(

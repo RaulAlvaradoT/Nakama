@@ -5,7 +5,7 @@ import { query, withTransaction } from '../db.js';
 import { signAdminToken, requireAdmin } from '../middleware/auth.js';
 import { asyncHandler } from '../utils/async-handler.js';
 import { touchCatalog } from '../catalog.js';
-import { getAdminHash, setAdminHash, listDevices, deleteDevice } from '../security.js';
+import { getAdminHash, setAdminHash } from '../security.js';
 import { publishCatalogToR2, r2Configured } from '../r2.js';
 
 export const adminRouter = Router();
@@ -145,26 +145,6 @@ adminRouter.use(requireAdmin);
 adminRouter.get('/admin/session', (req, res) => {
   res.json({ ok: true, role: req.admin?.role || 'admin' });
 });
-
-adminRouter.get(
-  '/admin/devices',
-  asyncHandler(async (_req, res) => {
-    const devices = await listDevices();
-    res.setHeader('Cache-Control', 'no-store');
-    res.json({ devices });
-  })
-);
-
-adminRouter.delete(
-  '/admin/devices/:id',
-  asyncHandler(async (req, res) => {
-    const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: 'ID inválido' });
-    const removed = await deleteDevice(id);
-    if (!removed) return res.status(404).json({ error: 'Dispositivo no encontrado' });
-    return res.json({ ok: true });
-  })
-);
 
 adminRouter.post(
   '/admin/publish-catalog',
