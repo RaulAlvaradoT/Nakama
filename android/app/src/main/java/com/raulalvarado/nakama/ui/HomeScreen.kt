@@ -246,7 +246,7 @@ private fun HomeHero(
     val arc = continueItem?.arc
     val episode = continueItem?.episode
     val title = arc?.title ?: saga?.title ?: "Nakama"
-    val cover = arc?.coverFor(true) ?: saga?.coverFor(true)
+    val cover = arc?.coverFor(large = true, saga = saga) ?: saga?.coverFor(true)
     val fraction = progress?.let {
         if (it.durationMs > 0) (it.positionMs.toFloat() / it.durationMs.toFloat()).coerceIn(0f, 1f) else 0f
     } ?: 0f

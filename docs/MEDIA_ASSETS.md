@@ -2,7 +2,7 @@
 
 ## Regla general
 
-El arte fuente vive en `assets/source/`. Los recursos que usa Android se generan a partir de ahí y se guardan en `android/app/src/main/res/drawable-nodpi/`. Las portadas que usa la app en producción viven en Cloudflare R2.
+El arte fuente vive en `assets/source/`. Los recursos que usa Android se generan a partir de ahí y se guardan en `android/app/src/main/res/drawable-nodpi/`. Las portadas personales que usa la app en producción viven en Cloudflare R2; las portadas públicas de sagas para modo amigos van empaquetadas en la app.
 
 No edites a mano los `.webp` generados salvo que sea una urgencia; si actualizas el arte, actualiza también el fuente y documenta el cambio.
 
@@ -27,6 +27,55 @@ android/app/src/main/res/drawable-nodpi/avatar_<key>.webp
 La lista visible en el editor está en `ProfileAvatarKeys` (`ui/ProfileComponents.kt`).
 
 ## Portadas de sagas y arcos
+
+### Portadas públicas de sagas (modo amigos)
+
+Fuente:
+
+```text
+assets/source/covers public/*.jpg
+```
+
+Destino Android (empaquetado en la app, sin depender de R2):
+
+```text
+android/app/src/main/res/drawable-nodpi/public_saga_<slug>.webp        800×450  q82  (tarjetas/búsqueda)
+android/app/src/main/res/drawable-nodpi/public_saga_<slug>_large.webp  1600×900 q80  (hero/detalle)
+```
+
+Mapeo de archivo fuente a slug:
+
+| Archivo fuente | Slug (`<slug>`) |
+| --- | --- |
+| `East blue.jpg` | `east_blue` |
+| `Arabasta.jpg` | `arabasta` |
+| `Skypea.jpg` | `skypiea` |
+| `Water_7.jpg` | `water_seven` |
+| `Thriller_Bark.jpg` | `thriller_bark` |
+| `Marineford.jpg` | `summit_war` |
+| `Gyojin.jpg` | `fishman_island` |
+| `Dressrosa.jpg` | `dressrosa` |
+| `Yonko.jpg` | `four_emperors` |
+| `Saga_final.jpg` | `final_saga` |
+| `Especiales.jpg` | `especiales` |
+
+Reglas en modo amigos (`CatalogCache.showCovers == false`):
+
+- Solo las sagas tienen portada pública; se resuelven con `SagaDto.coverFor(large)` como URI `android.resource://com.raulalvarado.nakama/<resId>`.
+- Las tarjetas de arco dentro de una saga son **solo texto** (sin imagen ni placeholder).
+- La portada de un arco (detalle, hero, búsqueda, reproductor y respaldo) es la portada pública de su saga mediante `ArcDto.coverFor(large, saga)`.
+- No se solicitan ni precargan portadas de R2.
+
+Generación con ffmpeg (recorte centrado 16:9):
+
+```powershell
+ffmpeg -y -i "assets\source\covers public\East blue.jpg" `
+  -vf "scale=800:450:force_original_aspect_ratio=increase,crop=800:450" `
+  -c:v libwebp -quality 82 -compression_level 6 `
+  "android\app\src\main\res\drawable-nodpi\public_saga_east_blue.webp"
+```
+
+### Portadas personales (modo dueño / R2)
 
 Fuente:
 

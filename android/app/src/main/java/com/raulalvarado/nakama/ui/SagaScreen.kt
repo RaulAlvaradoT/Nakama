@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.raulalvarado.nakama.data.ArcDto
+import com.raulalvarado.nakama.data.CatalogCache
 import com.raulalvarado.nakama.data.SagaDto
 import com.raulalvarado.nakama.data.arcCountLabel
 import com.raulalvarado.nakama.data.coverFor
@@ -141,10 +142,11 @@ fun SagaScreen(
                 verticalArrangement = Arrangement.spacedBy(if (isTv) 14.dp else 10.dp),
             ) {
                 itemsIndexed(saga.arcs, key = { _, arc -> arc.slug }) { index, arc ->
-                    val largeCover = arc.coverFor(true)
-                    val normalCover = arc.coverFor(false)
+                    val largeCover = if (CatalogCache.showCovers) arc.coverFor(large = true, saga = saga) else null
+                    val normalCover = if (CatalogCache.showCovers) arc.coverFor(large = false, saga = saga) else null
                     ArcGridCard(
                         arc = arc,
+                        saga = saga,
                         isTv = isTv,
                         modifier = if (index == 0) Modifier.focusRequester(firstArcFocus) else Modifier,
                         onClick = { onArc(arc.slug) },
@@ -179,6 +181,7 @@ fun SagaScreen(
 @Composable
 private fun ArcGridCard(
     arc: ArcDto,
+    saga: SagaDto,
     isTv: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
@@ -187,6 +190,7 @@ private fun ArcGridCard(
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(if (focused) 1.03f else 1f, label = "arcFocusScale")
     val shape = RoundedCornerShape(if (isTv) 12.dp else 9.dp)
+    val cardCover = if (CatalogCache.showCovers) arc.coverFor(large = false, saga = saga) else null
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -197,75 +201,104 @@ private fun ArcGridCard(
             .onFocusChanged { focused = it.isFocused }
             .coverCard(onClick = onClick, onLongClick = onLongClick),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 9f)
-                .clip(shape)
-                .border(
-                    width = if (focused) 3.dp else 1.dp,
-                    color = if (focused) NakamaCyan else Color.White.copy(alpha = 0.1f),
-                    shape = shape,
-                )
-                .background(NakamaSurface),
-        ) {
-            CoverBackdrop(
-                url = arc.coverFor(),
-                title = arc.title,
-                modifier = Modifier.fillMaxSize(),
-            )
+        if (cardCover != null) {
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.5f)))),
-            )
-            if (focused) {
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                ) {
-                    Text(
-                        text = "ABRIR",
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 8.sp),
-                        color = Color(0xFF041014),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(NakamaCyan)
-                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                    .fillMaxWidth()
+                    .aspectRatio(16f / 9f)
+                    .clip(shape)
+                    .border(
+                        width = if (focused) 3.dp else 1.dp,
+                        color = if (focused) NakamaCyan else Color.White.copy(alpha = 0.1f),
+                        shape = shape,
                     )
-                    if (onLongClick != null) {
+                    .background(NakamaSurface),
+            ) {
+                CoverBackdrop(
+                    url = cardCover,
+                    title = arc.title,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.5f)))),
+                )
+                if (focused) {
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
                         Text(
-                            text = "MANTÉN: PORTADA",
+                            text = "ABRIR",
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 8.sp),
-                            color = Color.White,
+                            color = Color(0xFF041014),
                             modifier = Modifier
                                 .clip(RoundedCornerShape(4.dp))
-                                .background(Color.Black.copy(alpha = 0.65f))
+                                .background(NakamaCyan)
                                 .padding(horizontal = 6.dp, vertical = 2.dp),
                         )
+                        if (onLongClick != null) {
+                            Text(
+                                text = "MANTÉN: PORTADA",
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 8.sp),
+                                color = Color.White,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(Color.Black.copy(alpha = 0.65f))
+                                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                            )
+                        }
                     }
                 }
+                if (arc.status != "available") {
+                    Text(
+                        text = arc.statusLabel().uppercase(),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 7.sp),
+                        color = Color(0xFF1C0A0D),
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(6.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(if (arc.status == "wip") NakamaGold else NakamaRed2)
+                            .padding(horizontal = 5.dp, vertical = 2.dp),
+                    )
+                }
             }
-            if (arc.status != "available") {
-                Text(
-                    text = arc.statusLabel().uppercase(),
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 7.sp),
-                    color = Color(0xFF1C0A0D),
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(6.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(if (arc.status == "wip") NakamaGold else NakamaRed2)
-                        .padding(horizontal = 5.dp, vertical = 2.dp),
-                )
+            Spacer(Modifier.height(5.dp))
+            ArcCardLabels(arc = arc, isTv = isTv, focused = focused)
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .border(
+                        width = if (focused) 2.dp else 1.dp,
+                        color = if (focused) NakamaCyan else Color.White.copy(alpha = 0.1f),
+                        shape = shape,
+                    )
+                    .background(if (focused) NakamaCyan.copy(alpha = 0.1f) else NakamaSurface)
+                    .padding(horizontal = if (isTv) 14.dp else 10.dp, vertical = if (isTv) 12.dp else 9.dp),
+            ) {
+                ArcCardLabels(arc = arc, isTv = isTv, focused = focused)
             }
         }
-        Spacer(Modifier.height(5.dp))
+    }
+}
+
+@Composable
+private fun ArcCardLabels(
+    arc: ArcDto,
+    isTv: Boolean,
+    focused: Boolean,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
             text = arc.title,
             style = MaterialTheme.typography.titleLarge.copy(fontSize = if (isTv) 19.sp else 14.sp),
+            color = if (focused) NakamaCyan else Color.White,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

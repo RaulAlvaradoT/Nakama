@@ -215,7 +215,7 @@ fun SearchScreen(
                 SearchRow(
                     title = arc.title,
                     subtitle = "${saga.title} · ${arc.episodes.size.episodeCountLabel()}",
-                    coverUrl = arc.coverFor(),
+                    coverUrl = arc.coverFor(saga = saga),
                     isTv = isTv,
                     modifier = Modifier.padding(horizontal = horizontal),
                     onClick = { onArc(arc.slug) },
@@ -233,7 +233,7 @@ fun SearchScreen(
                         append(ref.episode.durationSeconds.toDurationLabel())
                         if (!ref.episode.hasPlayableSource()) append(" · No disponible")
                     },
-                    coverUrl = ref.arc.coverFor(),
+                    coverUrl = ref.arc.coverFor(saga = ref.saga),
                     isTv = isTv,
                     modifier = Modifier.padding(horizontal = horizontal),
                     onClick = {

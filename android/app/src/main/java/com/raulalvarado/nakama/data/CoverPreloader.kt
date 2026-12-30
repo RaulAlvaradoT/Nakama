@@ -16,7 +16,7 @@ class CoverPreloader(private val context: Context) {
             for (saga in catalog.sagas) {
                 saga.coverFor(large = false)?.let(::add)
                 for (arc in saga.arcs) {
-                    arc.coverFor(large = false)?.let(::add)
+                    arc.coverFor(large = false, saga = saga)?.let(::add)
                 }
             }
         }.distinct()

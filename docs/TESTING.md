@@ -25,7 +25,7 @@
 ## Portadas a pantalla completa
 
 - [ ] En Inicio, mantener pulsada una tarjeta de saga abre su portada a pantalla completa.
-- [ ] En una saga, mantener pulsada una tarjeta de arco abre su portada a pantalla completa.
+- [ ] En una saga, mantener pulsada una tarjeta de arco (en modo dueño) abre su portada a pantalla completa.
 - [ ] En TV, al enfocar una tarjeta aparece el aviso “MANTÉN: PORTADA”.
 - [ ] La portada carga en alta resolución y usa la normal como respaldo si falla.
 - [ ] En móvil, tocar en cualquier punto cierra el visor.
@@ -40,7 +40,11 @@
 - [ ] TV: 3 columnas de arcos.
 - [ ] Móvil vertical: 1 columna.
 - [ ] Móvil horizontal: 2 columnas.
-- [ ] Los arcos sin portada muestran el fondo genérico.
+- [ ] En modo amigos, las tarjetas de arco son solo texto (título, episodios y estado), sin imagen ni hueco/placeholder.
+- [ ] En modo amigos, las tarjetas de arco muestran borde/color de foco al navegar con el mando.
+- [ ] En modo amigos, el detalle del arco y su hero usan la portada pública de la saga a la que pertenece.
+- [ ] En modo amigos, las sagas muestran su portada pública en Inicio, detalle, búsqueda y reproductor.
+- [ ] En modo dueño, las tarjetas de arco muestran su portada personal de R2 y el hueco/placeholder solo si no hay portada ni de saga.
 
 ## Arcos
 
@@ -71,7 +75,8 @@
 ## Modo amigos y modo dueño
 
 - [ ] En una instalación nueva, la app arranca en modo amigos mostrando solo el selector con perfiles locales y el botón “Modo dueño”.
-- [ ] En modo amigos, tarjetas, heroes y pantalla de carga del reproductor usan el fondo genérico “ONE PACE” y no se ven portadas personales.
+- [ ] En modo amigos, las sagas muestran su portada pública empaquetada y las tarjetas de arco son solo texto; no se ven portadas personales ni huecos vacíos.
+- [ ] En modo amigos, la portada de cada arco (detalle, hero, búsqueda, reproductor) es la portada pública de su saga.
 - [ ] En modo amigos no aparece el aviso “MANTÉN: PORTADA” ni la pulsación larga abre el visor.
 - [ ] Crear, editar y eliminar perfiles en modo amigos funciona y persiste al reiniciar.
 - [ ] El progreso de un perfil de amigo se guarda solo en el dispositivo.

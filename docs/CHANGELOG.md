@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.3.1
+
+- Portadas públicas de sagas empaquetadas en la app (`assets/source/covers public/` → `public_saga_*.webp`), visibles en modo amigos sin depender de R2.
+- En modo amigos, las tarjetas de arco dejan de mostrar el hueco vacío: son solo texto (título, episodios y estado) con foco visible.
+- La portada de cada arco usa la portada pública de la saga a la que pertenece (detalle, hero, búsqueda y reproductor).
+- En modo dueño se conservan las portadas personales de R2, con respaldo a la portada de la saga.
+
 ## 1.3.0
 
 - Botón de cast en el reproductor móvil con selector de dispositivos.

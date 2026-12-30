@@ -9,15 +9,15 @@ Los APK firmados se publican en [GitHub Releases](https://github.com/RaulAlvarad
 - Requiere Android 9 o superior.
 - Instalación manual: descarga el APK y ábrelo en el dispositivo.
 - Actualización desde la app: **Ajustes > Actualizaciones > Buscar actualización**. La app comprueba novedades al arrancar una vez al día y verifica el SHA-256 del APK antes de instalarlo.
-- La app arranca en **modo amigos**: sin portadas personales y con perfiles guardados solo en el dispositivo.
-- El PIN del editor desbloquea el **modo dueño**: muestra las portadas personales y carga los perfiles sincronizados.
+- La app arranca en **modo amigos**: portadas públicas de sagas incluidas en la app, arcos como tarjetas solo texto y perfiles guardados solo en el dispositivo.
+- El PIN del editor desbloquea el **modo dueño**: muestra las portadas personales de R2 y carga los perfiles sincronizados.
 
 ## Características
 
 - Catálogo completo de One Pace por sagas, arcos y episodios.
 - Perfiles con nombre, avatar y color; en modo amigos son locales y en modo dueño se sincronizan con PostgreSQL.
 - Progreso local por perfil; en modo dueño se sincroniza con PostgreSQL.
-- Portadas personales en Cloudflare R2, visibles solo en modo dueño y cacheadas en el dispositivo.
+- Portadas públicas de sagas incluidas en la app para modo amigos; portadas personales en Cloudflare R2, visibles solo en modo dueño y cacheadas en el dispositivo.
 - Interfaz adaptable: 3 columnas en TV, 2 en móvil horizontal y 1 en móvil vertical.
 - Reproductor Media3 con controles propios, cambio de fuente, barra del mar y salto acumulativo.
 - Cast desde móvil: a otro dispositivo con Nakama en la misma WiFi (Fire TV) o a Chromecast/Google TV con Google Cast.

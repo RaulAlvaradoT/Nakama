@@ -263,7 +263,7 @@ fun NakamaRoot(
                     PlayerScreen(
                         episode = ref.episode,
                         arcTitle = ref.arc.title,
-                        coverUrl = ref.arc.coverFor(true),
+                        coverUrl = ref.arc.coverFor(large = true, saga = ref.saga),
                         isTv = isTv,
                         initialProgressMs = currentProgress?.positionMs ?: 0,
                         watched = currentProgress?.watched == true,

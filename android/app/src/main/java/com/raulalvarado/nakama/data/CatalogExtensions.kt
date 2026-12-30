@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.raulalvarado.nakama.BuildConfig
+import com.raulalvarado.nakama.R
 
 data class EpisodeRef(
     val saga: SagaDto,
@@ -78,10 +79,29 @@ object CatalogCache {
     var version: String = "0"
 
     /**
-     * Las portadas son personales y solo se muestran en modo dueño.
+     * true = modo dueño (portadas personales en R2).
+     * false = modo amigos (portadas públicas de sagas incluidas en la app).
      * Al ser estado de Compose, cambiar el modo recompone las pantallas afectadas.
      */
     var showCovers: Boolean by mutableStateOf(false)
+}
+
+private fun publicSagaCover(slug: String, large: Boolean): String? {
+    val res = when (slug) {
+        "east-blue" -> if (large) R.drawable.public_saga_east_blue_large else R.drawable.public_saga_east_blue
+        "arabasta" -> if (large) R.drawable.public_saga_arabasta_large else R.drawable.public_saga_arabasta
+        "skypiea" -> if (large) R.drawable.public_saga_skypiea_large else R.drawable.public_saga_skypiea
+        "water-seven" -> if (large) R.drawable.public_saga_water_seven_large else R.drawable.public_saga_water_seven
+        "thriller-bark" -> if (large) R.drawable.public_saga_thriller_bark_large else R.drawable.public_saga_thriller_bark
+        "summit-war" -> if (large) R.drawable.public_saga_summit_war_large else R.drawable.public_saga_summit_war
+        "fishman-island" -> if (large) R.drawable.public_saga_fishman_island_large else R.drawable.public_saga_fishman_island
+        "dressrosa" -> if (large) R.drawable.public_saga_dressrosa_large else R.drawable.public_saga_dressrosa
+        "four-emperors" -> if (large) R.drawable.public_saga_four_emperors_large else R.drawable.public_saga_four_emperors
+        "final-saga" -> if (large) R.drawable.public_saga_final_saga_large else R.drawable.public_saga_final_saga
+        "especiales" -> if (large) R.drawable.public_saga_especiales_large else R.drawable.public_saga_especiales
+        else -> return null
+    }
+    return "android.resource://${BuildConfig.APPLICATION_ID}/$res"
 }
 
 private fun String.withCatalogVersion(): String {
@@ -91,8 +111,8 @@ private fun String.withCatalogVersion(): String {
     return if (contains('?')) "$this&v=$version" else "$this?v=$version"
 }
 
-fun ArcDto.coverFor(large: Boolean = false): String? {
-    if (!CatalogCache.showCovers) return null
+fun ArcDto.coverFor(large: Boolean = false, saga: SagaDto? = null): String? {
+    if (!CatalogCache.showCovers) return saga?.coverFor(large)
     val base = BuildConfig.R2_BASE_URL.trimEnd('/')
     val key = coverKey
     val url = if (key != null) {
@@ -100,11 +120,11 @@ fun ArcDto.coverFor(large: Boolean = false): String? {
     } else {
         if (large) coverLargeUrl ?: coverUrl else coverUrl
     }
-    return url?.withCatalogVersion()
+    return url?.withCatalogVersion() ?: saga?.coverFor(large)
 }
 
 fun SagaDto.coverFor(large: Boolean = false): String? {
-    if (!CatalogCache.showCovers) return null
+    if (!CatalogCache.showCovers) return publicSagaCover(slug, large)
     val base = BuildConfig.R2_BASE_URL.trimEnd('/')
     val key = coverKey
     val url = if (key != null) {
@@ -112,7 +132,7 @@ fun SagaDto.coverFor(large: Boolean = false): String? {
     } else {
         if (large) coverLargeUrl ?: coverUrl else coverUrl
     }
-    return url?.withCatalogVersion()
+    return url?.withCatalogVersion() ?: publicSagaCover(slug, large)
 }
 
 fun ArcDto.statusLabel(): String = when (status) {

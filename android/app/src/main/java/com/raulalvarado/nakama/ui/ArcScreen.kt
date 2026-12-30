@@ -431,7 +431,7 @@ private fun EpisodeDetailPanel(
                 .background(NakamaSurface),
         ) {
             CoverBackdrop(
-                url = arc.coverFor(true),
+                url = arc.coverFor(large = true, saga = saga),
                 title = arc.title,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,

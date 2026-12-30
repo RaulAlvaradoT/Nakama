@@ -85,12 +85,13 @@ ui/
 
 - `CatalogRepository` lee primero el catálogo local y comprueba `version.json` en R2. Solo descarga `catalog.json` si cambió la versión y es más nuevo que el local.
 - Si R2 falla, se usa la API de Railway. **Actualizar catálogo** siempre consulta la API para traer cambios del editor al instante.
-- Las portadas se resuelven con `coverFor(large)` a partir de `coverKey` y `R2_BASE_URL`, añadiendo `?v=<versión>` para invalidar cachés. En modo amigos `CatalogCache.showCovers` es falso y `coverFor` devuelve `null`, por lo que la app muestra el fondo genérico “ONE PACE” y no descarga portadas de R2.
+- Las portadas se resuelven con `coverFor(large)` y `ArcDto.coverFor(large, saga)` añadiendo `?v=<versión>` para invalidar cachés. En modo amigos (`CatalogCache.showCovers == false`) las sagas usan los recursos públicos `public_saga_*` empaquetados y `CoverPreloader` no descarga nada de R2; en modo dueño se usan las portadas personales de R2.
+- En modo amigos, las tarjetas de arco son solo texto y la portada de un arco es la portada pública de su saga. En modo dueño se conservan las portadas personales de arco con respaldo a la portada de su saga.
 - `CoverPreloader` precarga las portadas de tarjeta solo en modo dueño.
 
 ### Modo amigos y modo dueño
 
-- La app arranca en **modo amigos**: portadas personales ocultas, sin visor de portadas y con perfiles/progreso guardados solo en el dispositivo.
+- La app arranca en **modo amigos**: portadas públicas de sagas incluidas en la app, arcos como tarjetas solo texto, sin portadas personales ni visor de portadas y con perfiles/progreso guardados solo en el dispositivo.
 - **Ajustes > Modo dueño** (o el botón **Modo dueño** del selector de perfiles) abre una pantalla con teclado numérico para introducir el PIN del editor.
 - Al validar el PIN contra `admin/login`, se activa el modo dueño: `CatalogCache.showCovers = true`, se cargan los perfiles sincronizados y se pueden ver las portadas personales. El modo queda guardado en DataStore hasta pulsar **Volver a modo amigos**.
 - Los perfiles de amigos usan slugs `local-*`, se guardan en DataStore y su progreso vive solo en Room; nunca se envían a la API.
@@ -107,9 +108,11 @@ ui/
 
 - Inicio: hero a sangre, 3 columnas de sagas en TV, 2 en móvil horizontal y 1 en móvil vertical.
 - Sagas: portada a sangre hasta arriba, botón de volver flotante y cuadrícula de arcos.
+- Arcos en modo amigos: tarjetas solo texto (título, episodios y estado) con borde e indicador de foco; la portada del arco es la de su saga.
+- Arcos en modo dueño: tarjetas con portada personal y visor de portada al mantener pulsado.
 - Arcos en TV/landscape: lista de episodios a la izquierda y detalle con portada y sinopsis a la derecha.
 - Arcos en móvil vertical: detalle, sinopsis y lista de episodios en un solo scroll.
-- Mantener pulsada una tarjeta de saga o arco abre `FullscreenCover` con la portada grande; en TV se detecta la pulsación larga de OK y se muestra el aviso “MANTÉN: PORTADA”.
+- Mantener pulsada una tarjeta de saga (y de arco en modo dueño) abre `FullscreenCover` con la portada grande; en TV se detecta la pulsación larga de OK y se muestra el aviso “MANTÉN: PORTADA”.
 
 ### Reproductor
 
@@ -171,7 +174,7 @@ Tablas: `sagas`, `arcs`, `episodes`, `sources`, `profiles`, `progress`, `setting
 - El catálogo de la API se cachea en memoria por `version`; los cambios del editor o de portadas llaman a `touchCatalog()`.
 - `POST /api/v1/admin/publish-catalog` sube `catalog.json` y `version.json` a R2 con el mismo formato que el script local. Requiere las variables `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` y `R2_SECRET_KEY` en Railway.
 - `coverKey` genera `Portadas/{KEY}.webp` y `Portadas/1920/{KEY}.webp` en R2.
-- Si no hay portada, la app muestra un fondo genérico con “ONE PACE”.
+- Si no hay portada, la app muestra un fondo genérico con “ONE PACE”. En modo amigos las sagas usan las portadas públicas empaquetadas y los arcos heredan la portada de su saga.
 
 ## Recursos y costos
 
