@@ -44,8 +44,8 @@ export async function getCatalog() {
       ORDER BY order_index, id
     `),
     query(`
-      SELECT id, arc_id, episode_key, number, title, description, duration_seconds,
-             order_index, available
+      SELECT id, arc_id, episode_key, number, title, description, anime_episodes,
+             duration_seconds, order_index, available
       FROM episodes
       ORDER BY order_index, id
     `),
@@ -87,6 +87,7 @@ export async function getCatalog() {
       title: episode.title,
       description: episode.description,
       durationSeconds: episode.duration_seconds,
+      animeEpisodes: episode.anime_episodes || '',
       available: episode.available || sources.length > 0,
       sources,
     });

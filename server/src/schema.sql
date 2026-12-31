@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS episodes (
   number           INTEGER NOT NULL,
   title            TEXT NOT NULL,
   description      TEXT NOT NULL DEFAULT '',
+  anime_episodes   TEXT,
   duration_seconds INTEGER NOT NULL DEFAULT 0,
   order_index      INTEGER NOT NULL DEFAULT 0,
   available        BOOLEAN NOT NULL DEFAULT FALSE,
@@ -92,6 +93,8 @@ CREATE TABLE IF NOT EXISTS settings (
   value      JSONB NOT NULL,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE episodes ADD COLUMN IF NOT EXISTS anime_episodes TEXT;
 
 CREATE INDEX IF NOT EXISTS idx_arcs_saga_order ON arcs(saga_id, order_index);
 CREATE INDEX IF NOT EXISTS idx_episodes_arc_order ON episodes(arc_id, order_index);

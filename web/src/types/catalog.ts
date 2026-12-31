@@ -19,6 +19,7 @@ export const episodeSchema = z.object({
   title: z.string(),
   description: z.string().default(""),
   durationSeconds: z.number().default(0),
+  animeEpisodes: z.string().default(""),
   available: z.boolean().default(false),
   sources: z.array(sourceSchema).default([]),
 });

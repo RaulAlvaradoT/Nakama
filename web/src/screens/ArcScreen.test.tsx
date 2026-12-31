@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { renderApp } from "../test/render";
 import { STORAGE_KEY, emptyWebState, type WebState } from "../lib/state";
 import { makeArc, makeCatalog, makeEpisode, makeProgress, makeSaga, makeSource } from "../test/fixtures";
@@ -12,6 +12,7 @@ function romanceCatalog(): Catalog {
       number: 1,
       title: "El amanecer de la aventura",
       durationSeconds: 1077,
+      animeEpisodes: "Episode of East Blue",
       sources: [makeSource()],
     }),
     makeEpisode({
@@ -19,6 +20,7 @@ function romanceCatalog(): Catalog {
       number: 2,
       title: 'El hombre al que llaman "Sombrero de Paja Luffy"',
       durationSeconds: 1259,
+      animeEpisodes: "1",
       sources: [makeSource({ quality: "720p", versionLabel: "Dub ES", version: "dub" })],
     }),
     makeEpisode({
@@ -26,6 +28,7 @@ function romanceCatalog(): Catalog {
       number: 3,
       title: "Rey Pirata y Maestro Espadachín",
       durationSeconds: 1720,
+      animeEpisodes: "2, 19",
       available: true,
       sources: [],
     }),
@@ -34,6 +37,7 @@ function romanceCatalog(): Catalog {
       number: 4,
       title: "El primer miembro",
       durationSeconds: 1083,
+      animeEpisodes: "",
       sources: [makeSource()],
     }),
   ];
@@ -107,7 +111,7 @@ describe("ArcScreen", () => {
     expect(cover?.getAttribute("src")).not.toContain("pub-cd22568b");
     expect(cover?.getAttribute("src")).not.toContain("Portadas");
     expect(screen.getByText(/Luffy conoce a Shanks/)).toBeInTheDocument();
-    expect(screen.getByText("17:57")).toBeInTheDocument();
+    expect(screen.getAllByText("17:57")).toHaveLength(2);
     expect(screen.getByText("20:59")).toBeInTheDocument();
     expect(screen.getByText("28:40")).toBeInTheDocument();
     expect(screen.getByText("18:03")).toBeInTheDocument();
@@ -117,6 +121,59 @@ describe("ArcScreen", () => {
     const play = screen.getByRole("link", { name: "Reproducir" });
     expect(play).toHaveAttribute("href", "/ver/romance-dawn-01");
     expect(play.querySelector("svg")).not.toBeNull();
+  });
+
+  it("muestra el icono de TV y los episodios del anime en cada fila y en el detalle seleccionado", async () => {
+    seedState();
+    renderApp(["/arco/romance-dawn"]);
+    await screen.findByRole("heading", { level: 1, name: "Romance Dawn" });
+
+    const rows = document.querySelectorAll(".episode-row");
+    expect(rows).toHaveLength(4);
+    const animeValues = Array.from(document.querySelectorAll(".episode-row .episode-anime")).map(
+      (el) => el.textContent?.trim(),
+    );
+    expect(animeValues).toEqual(["Episode of East Blue", "1", "2, 19"]);
+    for (const anime of Array.from(document.querySelectorAll(".episode-row .episode-anime"))) {
+      expect(anime.querySelector("svg")).not.toBeNull();
+      expect(anime.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+    }
+    expect(rows[3].querySelector(".episode-anime")).toBeNull();
+
+    const detail = document.querySelector(".episode-detail");
+    expect(detail).not.toBeNull();
+    expect(detail).toHaveTextContent("EPISODIO 01");
+    expect(detail).toHaveTextContent("El amanecer de la aventura");
+    expect(detail?.querySelector(".episode-detail-anime svg")).not.toBeNull();
+    expect(detail?.querySelector(".episode-detail-anime")).toHaveTextContent("Episode of East Blue");
+    expect(document.querySelector(".episode-row.is-selected")).toHaveTextContent(
+      "El amanecer de la aventura",
+    );
+    expect(screen.queryByText(/Anime:/)).not.toBeInTheDocument();
+  });
+
+  it("al enfocar o pasar por otra fila actualiza el detalle del episodio y el botón", async () => {
+    seedState();
+    renderApp(["/arco/romance-dawn"]);
+    await screen.findByRole("heading", { level: 1, name: "Romance Dawn" });
+
+    fireEvent.focus(screen.getByRole("link", { name: /Episodio 2:/ }));
+    const play = screen.getByRole("link", { name: "Reproducir" });
+    expect(play).toHaveAttribute("href", "/ver/romance-dawn-02");
+    let detail = document.querySelector(".episode-detail");
+    expect(detail).toHaveTextContent("El hombre al que llaman");
+    expect(detail?.querySelector(".episode-detail-anime")).toHaveTextContent("1");
+
+    fireEvent.mouseEnter(document.querySelectorAll(".episode-row")[2]);
+    detail = document.querySelector(".episode-detail");
+    expect(detail).toHaveTextContent("Rey Pirata y Maestro Espadachín");
+    expect(detail?.querySelector(".episode-detail-anime")).toHaveTextContent("2, 19");
+    const disabled = screen.getByRole("button", { name: "Próximamente" });
+    expect(disabled).toBeDisabled();
+
+    fireEvent.mouseEnter(document.querySelectorAll(".episode-row")[3]);
+    detail = document.querySelector(".episode-detail");
+    expect(detail?.querySelector(".episode-detail-anime")).toBeNull();
   });
 
   it("con progreso no visto de más de 5 s muestra Reanudar al episodio correcto y En curso", async () => {
@@ -129,7 +186,7 @@ describe("ArcScreen", () => {
 
     const resume = await screen.findByRole("link", { name: "Reanudar" });
     expect(resume).toHaveAttribute("href", "/ver/romance-dawn-02");
-    expect(screen.getByText("En curso")).toBeInTheDocument();
+    expect(screen.getAllByText("En curso")).toHaveLength(2);
   });
 
   it("un episodio sin fuentes queda Próximamente y no es enlace", async () => {

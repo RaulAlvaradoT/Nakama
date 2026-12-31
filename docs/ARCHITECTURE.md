@@ -93,6 +93,7 @@ ui/
 - Las portadas se resuelven con `coverFor(large)` y `ArcDto.coverFor(large, saga)` añadiendo `?v=<versión>` para invalidar cachés. En modo amigos (`CatalogCache.showCovers == false`) las sagas usan los recursos públicos `public_saga_*` empaquetados y `CoverPreloader` no descarga nada de R2; en modo dueño se usan las portadas personales de R2.
 - En modo amigos, las tarjetas de arco son solo texto y la portada de un arco es la portada pública de su saga. En modo dueño se conservan las portadas personales de arco con respaldo a la portada de su saga.
 - `CoverPreloader` precarga las portadas de tarjeta solo en modo dueño.
+- Cada episodio incluye `animeEpisodes` (episodios del anime original que adapta, importado del watch de One Pace); se muestra con un icono de TV en la fila de episodios y en el panel de detalle del episodio.
 
 ### Modo amigos y modo dueño
 
@@ -117,6 +118,7 @@ ui/
 - Arcos en modo dueño: tarjetas con portada personal y visor de portada al mantener pulsado.
 - Arcos en TV/landscape: lista de episodios a la izquierda y detalle con portada y sinopsis a la derecha.
 - Arcos en móvil vertical: detalle, sinopsis y lista de episodios en un solo scroll.
+- La fila de cada episodio y el detalle del episodio seleccionado muestran un icono de TV junto a los episodios del anime original que adapta (`animeEpisodes`) cuando el dato existe.
 - Mantener pulsada una tarjeta de saga (y de arco en modo dueño) abre `FullscreenCover` con la portada grande; en TV se detecta la pulsación larga de OK y se muestra el aviso “MANTÉN: PORTADA”.
 
 ### Reproductor
@@ -160,7 +162,7 @@ ui/
 - **Rutas protegidas**: sin cookie válida, `/api/*` responde 401 JSON y el resto devuelve la pantalla de PIN autogenerada (HTML/CSS/JS con nonce por request). Con cookie, `/api/catalog` descarga `public-catalog.json` de R2 y el resto se sirve con `env.ASSETS.fetch`.
 - **Proxy de vídeo (`stream-proxy/`)**: Vercel Function Node.js (`api/stream/[id].js` → `/api/stream/<fileId>`) que reenvía `Range` a Pixeldrain y devuelve 200/206/416 con CORS limitado a `https://nakama.raulalvaradot.com`, `https://nakama-web.ingraulalvarado.workers.dev` y localhost de desarrollo. `web/shared/stream.ts` fija `STREAM_PROXY_BASE=https://stream-proxy-ten.vercel.app`; el reproductor usa `<video crossOrigin="anonymous">` y el Worker permite `media-src 'self' https://stream-proxy-ten.vercel.app` en la CSP. Plan Hobby gratuito (límite de transferencia mensual).
 - **Sin SEO**: todas las respuestas llevan `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, HSTS, `Permissions-Policy` cerrada y CSP estricta; la app no usa atributos `style` inline. `robots.txt` responde `Disallow: /`; no hay sitemap, Open Graph ni Twitter cards; previews de Workers desactivados.
-- **SPA (`web/src/`)**: rutas hash (`#/perfiles`, `#/`, `#/saga/:slug`, `#/arco/:slug`, `#/ver/:episodeKey`, `#/buscar`, `#/ajustes`); catálogo validado con Zod; portadas públicas copiadas por `web/scripts/sync-assets.mjs`; arcos solo texto y portada de arco = portada pública de su saga; reproductor HTML5 con selector de fuentes, reanudar, guardado cada 5 s/pausa/fin/página oculta, `ended` marca visto y ofrece siguiente episodio, error de vídeo prueba la siguiente fuente.
+- **SPA (`web/src/`)**: rutas hash (`#/perfiles`, `#/`, `#/saga/:slug`, `#/arco/:slug`, `#/ver/:episodeKey`, `#/buscar`, `#/ajustes`); catálogo validado con Zod; portadas públicas copiadas por `web/scripts/sync-assets.mjs`; arcos solo texto y portada de arco = portada pública de su saga; `EpisodeRow` y el detalle del episodio seleccionado en `ArcScreen` muestran icono de TV + `animeEpisodes`; reproductor HTML5 con selector de fuentes, reanudar, guardado cada 5 s/pausa/fin/página oculta, `ended` marca visto y ofrece siguiente episodio, error de vídeo prueba la siguiente fuente.
 - **Datos locales**: `localStorage` clave `nakama.web.v1` con perfiles y progreso por perfil; sin sincronización ni modo dueño/editor. Sin service worker para no dejar copias offline detrás del PIN.
 - **Catálogo público**: `server/src/publicCatalog.js` (`toPublicCatalog`) elimina `coverKey`, `coverUrl` y `coverLargeUrl`; `server/src/r2.js` y `scripts/publish-catalog.js` suben `public-catalog.json` (cache 60 s). `catalog.json` y `version.json` siguen igual para Android.
 - **Límites**: PIN compartido sin revocación individual; el catálogo de R2 y los enlaces de vídeo siguen siendo públicos por URL directa; la puerta protege la web, no esos datos.

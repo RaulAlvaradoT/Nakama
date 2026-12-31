@@ -37,8 +37,21 @@ const episodePatchSchema = z.object({
   title: z.string().min(1).max(160).optional(),
   description: z.string().max(4000).optional(),
   durationSeconds: z.number().int().min(0).max(6 * 60 * 60).optional(),
+  animeEpisodes: z.string().max(200).optional(),
   available: z.boolean().optional(),
 }).refine((value) => Object.keys(value).length > 0, { message: 'Nada que actualizar' });
+
+const episodeAnimeSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        episodeKey: z.string().min(1).max(160),
+        animeEpisodes: z.string().max(200),
+      }),
+    )
+    .min(1)
+    .max(1000),
+});
 
 const sourcePatchSchema = z.object({
   quality: z.enum(['480p', '720p', '1080p']).optional(),
@@ -238,6 +251,33 @@ adminRouter.post(
 );
 
 adminRouter.post(
+  '/admin/episodes/anime',
+  asyncHandler(async (req, res) => {
+    const parsed = episodeAnimeSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: 'Datos inválidos', details: parsed.error.flatten() });
+    }
+    const items = parsed.data.items;
+
+    const result = await withTransaction(async (client) => {
+      let updated = 0;
+      for (const item of items) {
+        const value = item.animeEpisodes.trim() || null;
+        const { rowCount } = await client.query(
+          'UPDATE episodes SET anime_episodes = $1, updated_at = NOW() WHERE episode_key = $2',
+          [value, item.episodeKey],
+        );
+        updated += rowCount || 0;
+      }
+      await touchCatalog(client);
+      return { updated, total: items.length };
+    });
+
+    return res.json({ ok: true, ...result });
+  })
+);
+
+adminRouter.post(
   '/admin/episodes',
   asyncHandler(async (req, res) => {
     const parsed = episodeCreateSchema.safeParse(req.body);
@@ -286,6 +326,7 @@ adminRouter.patch(
     if (data.title !== undefined) { sets.push(`title = $${index++}`); values.push(data.title.trim()); }
     if (data.description !== undefined) { sets.push(`description = $${index++}`); values.push(data.description.trim()); }
     if (data.durationSeconds !== undefined) { sets.push(`duration_seconds = $${index++}`); values.push(data.durationSeconds); }
+    if (data.animeEpisodes !== undefined) { sets.push(`anime_episodes = $${index++}`); values.push(data.animeEpisodes.trim() || null); }
     if (data.available !== undefined) { sets.push(`available = $${index++}`); values.push(data.available); }
     values.push(episode.id);
 

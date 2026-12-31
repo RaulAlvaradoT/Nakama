@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T23:59:13.169Z",
+  "generatedAt": "2026-12-31T02:35:17.204Z",
   "sourceVersion": 309,
   "sagas": 11,
   "arcs": 38,
@@ -7,6 +7,7 @@
   "specialArcs": 2,
   "episodes": 472,
   "episodesWithSources": 409,
+  "episodesWithAnime": 470,
   "episodesWithoutSources": 63,
   "sources": 705,
   "sourcesByQuality": {
@@ -183,6 +184,7 @@
     "title": "El amanecer de la aventura",
     "description": "Influenciado por un pirata llamado Shanks el Pelirrojo que porta un sombrero de paja, un entusiasta niño llamado Monkey D. Luffy sueña con algún día convertirse en el Rey de los Piratas.",
     "durationSeconds": 1077,
+    "animeEpisodes": "Episode of East Blue",
     "available": true,
     "sources": [
       {

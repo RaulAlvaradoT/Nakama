@@ -31,6 +31,7 @@ export function makeEpisode(overrides: Partial<Episode> = {}): Episode {
     title: "Episodio 1",
     description: "",
     durationSeconds: 60,
+    animeEpisodes: "",
     available: true,
     sources: [makeSource()],
     ...overrides,

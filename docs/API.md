@@ -46,7 +46,7 @@ Comprueba la API y PostgreSQL.
 
 ### `GET /api/v1/catalog`
 
-Devuelve el catálogo completo con sagas, arcos, episodios y fuentes, incluyendo URLs de portada de R2.
+Devuelve el catálogo completo con sagas, arcos, episodios y fuentes, incluyendo URLs de portada de R2. Cada episodio incluye `animeEpisodes` (texto con los episodios del anime original que adapta, por ejemplo `2, 19`; vacío en especiales sin dato).
 
 La app usa una copia estática en R2 (`catalog.json` y `version.json`) para el arranque normal. Estos endpoints se usan al pulsar **Actualizar catálogo** y desde el editor. Tras cambiar el catálogo en producción, ejecuta `scripts/publish-catalog.js` para actualizar la copia de R2.
 
@@ -181,7 +181,20 @@ Crea un episodio en un arco.
 
 ### `PATCH /api/v1/admin/episodes/:episodeKey`
 
-Actualiza título, descripción, duración o disponibilidad.
+Actualiza título, descripción, duración, `animeEpisodes` o disponibilidad.
+
+### `POST /api/v1/admin/episodes/anime`
+
+Actualiza en bloque `animeEpisodes` de varios episodios en una transacción y regenera la versión del catálogo.
+
+```json
+{
+  "items": [
+    { "episodeKey": "romance-dawn-01", "animeEpisodes": "Episode of East Blue" },
+    { "episodeKey": "romance-dawn-03", "animeEpisodes": "2, 19" }
+  ]
+}
+```
 
 ### `POST /api/v1/admin/episodes/:episodeKey/sources`
 

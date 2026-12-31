@@ -1,5 +1,16 @@
 # Cambios
 
+## Web 1.0.3
+
+- Catálogo con `animeEpisodes` por episodio importado del watch de One Pace («Episodios del anime incluidos»), normalizado para mostrar `2, 19`.
+- Web: icono de TV + episodios del anime en la fila de cada episodio y en el detalle del episodio seleccionado del arco (hover, foco o clic); el botón de reproducir sigue al episodio seleccionado.
+- Backend: columna `episodes.anime_episodes` con migración segura, `animeEpisodes` incluido en el catálogo/API y en `public-catalog.json`, PATCH de episodio y `POST /api/v1/admin/episodes/anime` para importación masiva.
+
+## 1.3.2
+
+- Cada episodio muestra con un icono de TV los episodios del anime original que adapta (`animeEpisodes`), únicamente en la fila de la lista de arcos y en el panel de detalle del episodio.
+- Catálogo offline actualizado con `animeEpisodes` importado de One Pace; los especiales sin dato no muestran icono.
+
 ## Web 1.0.2
 
 - Rediseño UX/UI de la web alineado con la app Android en escritorio y móvil: paleta y tipografía de la app, layout a ancho completo con margen fluido, hero a sangre, botones sólidos/outline de radio 10 px y tarjetas de saga sin contenedor.

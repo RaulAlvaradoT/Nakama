@@ -50,6 +50,7 @@ data class EpisodeDto(
     val title: String,
     val description: String = "",
     val durationSeconds: Int = 0,
+    val animeEpisodes: String = "",
     val available: Boolean = false,
     val sources: List<SourceDto> = emptyList(),
 )

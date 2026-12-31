@@ -1,6 +1,6 @@
 # Scripts de catálogo
 
-- `extract-catalog.js`: extrae el catálogo desde las fuentes públicas de One Pace y genera `data/catalog.seed.json` + `data/catalog.stats.json`.
+- `extract-catalog.js`: extrae el catálogo desde las fuentes públicas de One Pace (incluidos los episodios del anime original que adapta cada episodio, `animeEpisodes`, desde el watch de One Pace) y genera `data/catalog.seed.json` + `data/catalog.stats.json`.
 - `sync-catalog.js`: copia el catálogo de `data/` al asset offline de Android.
 - `publish-catalog.js`: publica `catalog.json` y `version.json` en Cloudflare R2 para que la app no consulte el catálogo a Railway en cada arranque.
 

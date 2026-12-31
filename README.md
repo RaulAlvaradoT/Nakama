@@ -15,7 +15,7 @@ Los APK firmados se publican en [GitHub Releases](https://github.com/RaulAlvarad
 
 ## Características
 
-- Catálogo completo de One Pace por sagas, arcos y episodios.
+- Catálogo completo de One Pace por sagas, arcos y episodios, con los episodios del anime original que adapta cada episodio (icono de TV) en la fila y el detalle del episodio.
 - Perfiles con nombre, avatar y color; en modo amigos son locales y en modo dueño se sincronizan con PostgreSQL.
 - Progreso local por perfil; en modo dueño se sincroniza con PostgreSQL.
 - Portadas públicas de sagas incluidas en la app para modo amigos; portadas personales en Cloudflare R2, visibles solo en modo dueño y cacheadas en el dispositivo.

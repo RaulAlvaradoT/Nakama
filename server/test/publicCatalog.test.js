@@ -24,6 +24,8 @@ const sampleCatalog = {
               episodeKey: 'romance-dawn-01',
               number: 1,
               title: 'El amanecer de la aventura',
+              durationSeconds: 1077,
+              animeEpisodes: 'Episode of East Blue',
               available: true,
               sources: [
                 {
@@ -57,6 +59,7 @@ test('elimina portadas personales de sagas y arcos sin mutar el original', () =>
   assert.equal(result.sagas[0].title, 'East Blue');
   assert.equal(result.sagas[0].arcs[0].title, 'Romance Dawn');
   assert.deepEqual(result.sagas[0].arcs[0].episodes, sampleCatalog.sagas[0].arcs[0].episodes);
+  assert.equal(result.sagas[0].arcs[0].episodes[0].animeEpisodes, 'Episode of East Blue');
 
   assert.equal(sampleCatalog.sagas[0].coverKey, 'EASTBLUE');
   assert.equal(sampleCatalog.sagas[0].arcs[0].coverKey, 'ROMANCE');

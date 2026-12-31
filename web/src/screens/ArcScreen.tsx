@@ -1,12 +1,14 @@
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useApp } from "../app/useApp";
 import BackButton from "../components/BackButton";
 import Cover from "../components/Cover";
 import EpisodeRow from "../components/EpisodeRow";
-import { PlayIcon } from "../components/Icons";
+import { PlayIcon, TvIcon } from "../components/Icons";
 import {
   episodeCountLabel,
   findArc,
+  formatDuration,
   isPlayable,
   statusLabel,
 } from "../lib/catalog";
@@ -16,6 +18,8 @@ import NotFoundScreen from "./NotFoundScreen";
 export default function ArcScreen() {
   const { slug } = useParams();
   const { catalog, activeProfile, state } = useApp();
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+
   if (!catalog || !activeProfile) return null;
 
   const found = slug ? findArc(catalog, slug) : null;
@@ -41,7 +45,38 @@ export default function ArcScreen() {
         (progress[a.episodeKey]?.updatedAt ?? 0),
     )[0] ?? null;
   const target = resumable ?? firstPlayable;
-  const actionLabel = resumable ? "Reanudar" : "Reproducir";
+  const selected =
+    (selectedKey
+      ? arc.episodes.find((episode) => episode.episodeKey === selectedKey)
+      : undefined) ??
+    target ??
+    arc.episodes[0] ??
+    null;
+
+  const selectedProgress = selected ? progress[selected.episodeKey] : undefined;
+  const selectedPlayable = selected ? isPlayable(selected) : false;
+  const selectedWatched = selectedProgress?.watched === true;
+  const selectedInProgress =
+    !selectedWatched &&
+    selectedProgress !== undefined &&
+    selectedProgress.positionMs > 5000;
+  const selectedStatus = !selected
+    ? ""
+    : !selectedPlayable
+      ? "Próximamente"
+      : selectedWatched
+        ? "Visto"
+        : selectedInProgress
+          ? "En curso"
+          : "Disponible";
+  const actionLabel = !selectedPlayable
+    ? "Próximamente"
+    : selectedWatched
+      ? "Volver a ver"
+      : selectedInProgress
+        ? "Reanudar"
+        : "Reproducir";
+  const selectedAnime = selected?.animeEpisodes.trim() ?? "";
 
   return (
     <section className="arc-page" aria-labelledby="arc-title">
@@ -69,8 +104,32 @@ export default function ArcScreen() {
               {episodeCountLabel(arc.episodes.length)} · {watched} vistos
             </p>
             {arc.description && <p className="arc-description">{arc.description}</p>}
-            {target ? (
-              <Link className="btn btn-primary" to={`/ver/${target.episodeKey}`}>
+
+            {selected && (
+              <div className="episode-detail" role="region" aria-label="Detalle del episodio">
+                <p className="episode-detail-kicker">
+                  EPISODIO {String(selected.number).padStart(2, "0")}
+                </p>
+                <h2 className="episode-detail-title">{selected.title}</h2>
+                <p className="episode-detail-meta">
+                  <span>{formatDuration(selected.durationSeconds)}</span>
+                  <span> · </span>
+                  <span>{selectedStatus}</span>
+                </p>
+                {selectedAnime.length > 0 && (
+                  <p className="episode-detail-anime">
+                    <TvIcon className="episode-detail-anime-icon" />
+                    <span>{selectedAnime}</span>
+                  </p>
+                )}
+                {selected.description && (
+                  <p className="episode-detail-description">{selected.description}</p>
+                )}
+              </div>
+            )}
+
+            {selectedPlayable && selected ? (
+              <Link className="btn btn-primary" to={`/ver/${selected.episodeKey}`}>
                 <PlayIcon />
                 {actionLabel}
               </Link>
@@ -96,6 +155,8 @@ export default function ArcScreen() {
                 key={episode.episodeKey}
                 episode={episode}
                 progress={progress[episode.episodeKey]}
+                selected={selected?.episodeKey === episode.episodeKey}
+                onPreview={setSelectedKey}
               />
             ))}
           </div>

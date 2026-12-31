@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,6 +25,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +39,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -53,6 +59,40 @@ import com.raulalvarado.nakama.data.episodeCountLabel
 import com.raulalvarado.nakama.data.hasPlayableSource
 import com.raulalvarado.nakama.data.statusLabel
 import com.raulalvarado.nakama.data.toDurationLabel
+
+private val TvIcon: ImageVector = ImageVector.Builder(
+    name = "Tv",
+    defaultWidth = 24.dp,
+    defaultHeight = 24.dp,
+    viewportWidth = 24f,
+    viewportHeight = 24f,
+).apply {
+    path(
+        fill = SolidColor(Color.Black),
+        pathFillType = PathFillType.EvenOdd,
+    ) {
+        moveTo(21f, 3f)
+        horizontalLineTo(3f)
+        curveTo(1.9f, 3f, 1f, 3.9f, 1f, 5f)
+        verticalLineTo(17f)
+        curveTo(1f, 18.1f, 1.9f, 19f, 3f, 19f)
+        horizontalLineTo(8f)
+        verticalLineTo(21f)
+        horizontalLineTo(16f)
+        verticalLineTo(19f)
+        horizontalLineTo(21f)
+        curveTo(22.1f, 19f, 23f, 18.1f, 23f, 17f)
+        verticalLineTo(5f)
+        curveTo(23f, 3.9f, 22.1f, 3f, 21f, 3f)
+        close()
+        moveTo(21f, 17f)
+        horizontalLineTo(3f)
+        verticalLineTo(5f)
+        horizontalLineTo(21f)
+        verticalLineTo(17f)
+        close()
+    }
+}.build()
 
 @Composable
 fun ArcScreen(
@@ -398,6 +438,27 @@ private fun EpisodeRow(
                     color = if (focused) NakamaCyan else NakamaMuted,
                     maxLines = 1,
                 )
+                if (episode.animeEpisodes.isNotBlank()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(if (isTv) 4.dp else 3.dp),
+                        modifier = Modifier.padding(top = if (isTv) 2.dp else 1.dp),
+                    ) {
+                        Icon(
+                            imageVector = TvIcon,
+                            contentDescription = "Episodios del anime incluidos",
+                            tint = if (focused) NakamaCyan else NakamaCyan.copy(alpha = 0.85f),
+                            modifier = Modifier.size(if (isTv) 12.dp else 10.dp),
+                        )
+                        Text(
+                            text = episode.animeEpisodes,
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = if (isTv) 9.sp else 7.sp),
+                            color = if (focused) NakamaCyan else NakamaMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
                 if (current && fraction > 0f) {
                     Spacer(Modifier.height(4.dp))
                     RedProgress(progress = fraction, modifier = Modifier.fillMaxWidth(), height = 3)
@@ -560,6 +621,26 @@ private fun EpisodeDetailPanel(
                     else -> NakamaMuted
                 },
             )
+        }
+
+        if (episode.animeEpisodes.isNotBlank()) {
+            Spacer(Modifier.height(if (isTv) 6.dp else 4.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(if (isTv) 6.dp else 4.dp),
+            ) {
+                Icon(
+                    imageVector = TvIcon,
+                    contentDescription = "Episodios del anime incluidos",
+                    tint = NakamaCyan,
+                    modifier = Modifier.size(if (isTv) 14.dp else 11.dp),
+                )
+                Text(
+                    text = episode.animeEpisodes,
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = if (isTv) 11.sp else 9.sp),
+                    color = NakamaText.copy(alpha = 0.82f),
+                )
+            }
         }
 
         if (progress != null && !progress.watched && progress.positionMs > 5_000 && progress.durationMs > 0) {

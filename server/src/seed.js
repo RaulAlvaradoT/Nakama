@@ -105,15 +105,16 @@ export async function seedCatalog() {
         for (const episode of arc.episodes || []) {
           const { rows: episodeRows } = await client.query(`
             INSERT INTO episodes (
-              arc_id, episode_key, number, title, description,
+              arc_id, episode_key, number, title, description, anime_episodes,
               duration_seconds, order_index, available
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
             ON CONFLICT (episode_key) DO UPDATE SET
               arc_id = EXCLUDED.arc_id,
               number = EXCLUDED.number,
               title = EXCLUDED.title,
               description = EXCLUDED.description,
+              anime_episodes = EXCLUDED.anime_episodes,
               duration_seconds = EXCLUDED.duration_seconds,
               order_index = EXCLUDED.order_index,
               available = EXCLUDED.available,
@@ -125,6 +126,7 @@ export async function seedCatalog() {
             episode.number,
             episode.title,
             episode.description || '',
+            episode.animeEpisodes || null,
             episode.durationSeconds || 0,
             episode.number,
             episode.available === true || (episode.sources || []).length > 0,

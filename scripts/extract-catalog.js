@@ -87,6 +87,28 @@ function textOf(el) {
   return $(el).text().replace(/\s+/g, ' ').trim();
 }
 
+function normalizeAnimeEpisodes(value) {
+  return String(value || '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+(?:y|and)\s+/gi, ', ')
+    .replace(/\s*,\s*/g, ', ')
+    .trim();
+}
+
+function parseCoveredAnime(item) {
+  let value = '';
+  item.find('span.sr-only').each((_, el) => {
+    const label = textOf(el);
+    if (!/episodios del anime incluidos|covered anime episodes|anime episodes included/i.test(label)) {
+      return;
+    }
+    const full = textOf($(el).parent());
+    const cleaned = full.startsWith(label) ? full.slice(label.length).trim() : full.replace(label, '').trim();
+    if (cleaned) value = cleaned;
+  });
+  return normalizeAnimeEpisodes(value);
+}
+
 function parseDuration(text) {
   if (!text) return 0;
   const hours = text.match(/(\d+)\s*h/i);
@@ -197,6 +219,7 @@ function parseEpisode(li, arcPart) {
     title,
     description,
     durationSeconds,
+    animeEpisodes: parseCoveredAnime(item),
     available: sources.length > 0,
     sources,
   };
@@ -231,6 +254,7 @@ function parseArc(domArc, meta, order) {
       title,
       description,
       durationSeconds: parseDuration(durationText) || 1440,
+      animeEpisodes: '',
       available: false,
       sources: [],
     });
@@ -336,6 +360,7 @@ const stats = {
   specialArcs: specialArcs.length,
   episodes: allEpisodes.length,
   episodesWithSources: allEpisodes.filter((ep) => ep.available).length,
+  episodesWithAnime: allEpisodes.filter((ep) => ep.animeEpisodes).length,
   episodesWithoutSources: missingSpanish.length,
   sources: allSources.length,
   sourcesByQuality,
@@ -355,6 +380,7 @@ fs.writeFileSync(path.join(OUT, 'catalog.stats.json'), JSON.stringify(stats, nul
 console.log('Catalogo generado');
 console.log(`Sagas: ${stats.sagas} | Arcos: ${stats.arcs} (${stats.mainArcs} + ${stats.specialArcs}) | Episodios: ${stats.episodes} | Fuentes: ${stats.sources}`);
 console.log(`Con fuentes: ${stats.episodesWithSources} | Sin fuentes: ${stats.episodesWithoutSources}`);
+console.log(`Con anime original: ${stats.episodesWithAnime}/${stats.episodes}`);
 console.log('Calidades:', sourcesByQuality);
 console.log('Versiones:', sourcesByVersion);
 console.log('Por saga:');

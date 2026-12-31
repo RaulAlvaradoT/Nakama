@@ -55,6 +55,8 @@
 - [ ] En TV, OK sobre un episodio lo reproduce.
 - [ ] En móvil, tocar un episodio lo reproduce.
 - [ ] Episodios sin fuente muestran “Próximamente” y no reproducen.
+- [ ] Cada fila de episodio y el detalle del episodio seleccionado muestran un icono de TV seguido de los episodios del anime que adapta (por ejemplo `2, 19`); los especiales sin dato no muestran icono.
+- [ ] La cabecera del reproductor no muestra el dato de episodios del anime.
 
 ## Reproductor
 
@@ -151,6 +153,7 @@
 - [ ] Recargar con sesión válida mantiene el acceso; cerrar sesión desde Ajustes vuelve a la puerta y bloquea `/api/catalog`.
 - [ ] Rotar `ACCESS_PIN_HASH`/`SESSION_SECRET` y redesplegar invalida la sesión anterior.
 - [ ] La web muestra el catálogo real: sagas con portadas públicas, arcos solo texto y detalle de arco con la portada de su saga.
+- [ ] En arco, cada fila y el detalle del episodio seleccionado muestran icono de TV + episodios del anime; al enfocar o pasar por otra fila cambia el detalle y el botón de reproducir.
 - [ ] UI alineada con la app: logo en PIN/perfiles/barra superior, ancho completo, perfiles 4/2 columnas, sagas y arcos 3/2/1, detalle de arco en dos columnas (detalle primero en móvil), iconos SVG sin flechas Unicode, editor solo con avatares y Buscar solo desde Ajustes.
 - [ ] Búsqueda: filtros Todo/Pendientes/Vistos/Disponibles, sin resultados y ayuda con consulta vacía.
 - [ ] Reproductor: reproduce un episodio real vía el proxy de Vercel (`https://stream-proxy-ten.vercel.app/api/stream/<fileId>` responde 206 con CORS), el selector de fuentes funciona, reanudar desde el último minuto guardado, guardar cada 5 s/pausa, marcar visto al terminar y ofrecer siguiente episodio.
