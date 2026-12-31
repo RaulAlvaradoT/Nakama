@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -47,6 +48,7 @@ import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -438,30 +440,31 @@ private fun EpisodeRow(
                     color = if (focused) NakamaCyan else NakamaMuted,
                     maxLines = 1,
                 )
-                if (episode.animeEpisodes.isNotBlank()) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(if (isTv) 4.dp else 3.dp),
-                        modifier = Modifier.padding(top = if (isTv) 2.dp else 1.dp),
-                    ) {
-                        Icon(
-                            imageVector = TvIcon,
-                            contentDescription = "Episodios del anime incluidos",
-                            tint = if (focused) NakamaCyan else NakamaCyan.copy(alpha = 0.85f),
-                            modifier = Modifier.size(if (isTv) 12.dp else 10.dp),
-                        )
-                        Text(
-                            text = episode.animeEpisodes,
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = if (isTv) 9.sp else 7.sp),
-                            color = if (focused) NakamaCyan else NakamaMuted,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
                 if (current && fraction > 0f) {
                     Spacer(Modifier.height(4.dp))
                     RedProgress(progress = fraction, modifier = Modifier.fillMaxWidth(), height = 3)
+                }
+            }
+            if (episode.animeEpisodes.isNotBlank()) {
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(if (isTv) 2.dp else 1.dp),
+                    modifier = Modifier.widthIn(max = if (isTv) 170.dp else 110.dp),
+                ) {
+                    Icon(
+                        imageVector = TvIcon,
+                        contentDescription = "Episodios del anime incluidos",
+                        tint = if (focused) NakamaCyan else NakamaCyan.copy(alpha = 0.85f),
+                        modifier = Modifier.size(if (isTv) 12.dp else 10.dp),
+                    )
+                    Text(
+                        text = episode.animeEpisodes,
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = if (isTv) 9.sp else 7.sp),
+                        color = if (focused) NakamaCyan else NakamaMuted,
+                        textAlign = TextAlign.End,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }

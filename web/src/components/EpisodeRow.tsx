@@ -31,12 +31,6 @@ export default function EpisodeRow({
       <span className="episode-main">
         <span className="episode-title">{episode.title}</span>
         <span className="episode-meta">{formatDuration(episode.durationSeconds)}</span>
-        {animeEpisodes.length > 0 && (
-          <span className="episode-anime">
-            <TvIcon className="episode-anime-icon" />
-            <span>{animeEpisodes}</span>
-          </span>
-        )}
       </span>
       {!playable ? (
         <span className="episode-badge episode-badge--soon">Próximamente</span>
@@ -45,6 +39,12 @@ export default function EpisodeRow({
       ) : inProgress ? (
         <span className="episode-badge episode-badge--progress">En curso</span>
       ) : null}
+      {animeEpisodes.length > 0 && (
+        <span className="episode-anime">
+          <TvIcon className="episode-anime-icon" />
+          <span>{animeEpisodes}</span>
+        </span>
+      )}
     </>
   );
 

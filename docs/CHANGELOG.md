@@ -1,5 +1,10 @@
 # Cambios
 
+## Web 1.0.4
+
+- En la pantalla de arco en escritorio, el panel derecho queda anclado al hacer scroll y la portada se reduce un 25 % para que quepa todo sin scroll interno.
+- El bloque de episodios del anime adaptados pasa al extremo derecho de cada fila, con el icono de TV arriba y el texto debajo alineado a la derecha (también en APK).
+
 ## Web 1.0.3
 
 - Catálogo con `animeEpisodes` por episodio importado del watch de One Pace («Episodios del anime incluidos»), normalizado para mostrar `2, 19`.
@@ -9,6 +14,7 @@
 ## 1.3.2
 
 - Cada episodio muestra con un icono de TV los episodios del anime original que adapta (`animeEpisodes`), únicamente en la fila de la lista de arcos y en el panel de detalle del episodio.
+- En la fila del episodio, el icono de TV y los episodios adaptados quedan al extremo derecho, con el icono arriba y el texto debajo.
 - Catálogo offline actualizado con `animeEpisodes` importado de One Pace; los especiales sin dato no muestran icono.
 
 ## Web 1.0.2
