@@ -1,6 +1,7 @@
 import { AwsClient } from 'aws4fetch';
 import { config } from './config.js';
 import { getCatalog, getCatalogVersion } from './catalog.js';
+import { toPublicCatalog } from './publicCatalog.js';
 
 export function r2Configured() {
   return Boolean(
@@ -47,17 +48,20 @@ export async function publishCatalogToR2() {
   }
 
   const catalogText = JSON.stringify(catalog);
+  const publicCatalogText = JSON.stringify(toPublicCatalog(catalog));
   const versionText = JSON.stringify({
     version: meta.version,
     updatedAt: meta.updatedAt,
   });
 
   await put('catalog.json', catalogText, 'public, max-age=31536000, immutable');
+  await put('public-catalog.json', publicCatalogText, 'public, max-age=60');
   await put('version.json', versionText, 'public, max-age=60');
 
   return {
     version: meta.version,
     updatedAt: meta.updatedAt,
     bytes: Buffer.byteLength(catalogText),
+    publicBytes: Buffer.byteLength(publicCatalogText),
   };
 }

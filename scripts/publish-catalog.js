@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AwsClient } from 'aws4fetch';
+import { toPublicCatalog } from '../server/src/publicCatalog.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const API = process.env.NAKAMA_API_URL || 'https://api-production-380eeb59.up.railway.app';
@@ -59,6 +60,11 @@ async function upload(key, body, cacheControl, contentType = 'application/json')
   }
 
   await upload('catalog.json', catalogText, 'public, max-age=31536000, immutable');
+  await upload(
+    'public-catalog.json',
+    JSON.stringify(toPublicCatalog(catalog)),
+    'public, max-age=60',
+  );
   await upload(
     'version.json',
     JSON.stringify({ version: version.version, updatedAt: version.updatedAt || new Date().toISOString() }),
