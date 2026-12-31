@@ -11,7 +11,7 @@ Los APK firmados se publican en [GitHub Releases](https://github.com/RaulAlvarad
 - Actualización desde la app: **Ajustes > Actualizaciones > Buscar actualización**. La app comprueba novedades al arrancar una vez al día y verifica el SHA-256 del APK antes de instalarlo.
 - La app arranca en **modo amigos**: portadas públicas de sagas incluidas en la app, arcos como tarjetas solo texto y perfiles guardados solo en el dispositivo.
 - El PIN del editor desbloquea el **modo dueño**: muestra las portadas personales de R2 y carga los perfiles sincronizados.
-- **Versión web:** pública pero protegida con un PIN compartido de 8 dígitos, sin SEO ni indexación; instrucciones en [web/README.md](web/README.md).
+- **Versión web:** https://nakama.raulalvaradot.com, protegida con un PIN compartido de 8 dígitos, sin SEO ni indexación; instrucciones en [web/README.md](web/README.md).
 
 ## Características
 

@@ -111,7 +111,7 @@ npm run build
 npx wrangler deploy
 ```
 
-La URL pública gratuita es `https://nakama-web.<subdominio-cuenta>.workers.dev` (el subdominio lo asigna la cuenta de Cloudflare; no hace falta dominio propio).
+El dominio de producción es **https://nakama.raulalvaradot.com**; `wrangler.jsonc` lo declara como `custom_domain` en la zona `raulalvaradot.com` (Cloudflare crea el registro DNS y el certificado). También sigue disponible la URL gratuita `https://nakama-web.<subdominio-cuenta>.workers.dev`. No se requiere dominio propio adicional.
 
 Despliegue automático con **Workers Builds**: conecta el repositorio `RaulAlvaradoT/Nakama` en Cloudflare, define:
 

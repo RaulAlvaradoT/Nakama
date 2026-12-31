@@ -195,7 +195,7 @@ npm run build
 npx wrangler deploy
 ```
 
-Alternativa: conectar el repo en **Workers Builds** con root `web`, build `npm ci && npm run build` y deploy `npx wrangler deploy`; después configurar los secretos en el dashboard. La URL gratuita es `https://nakama-web.<subdominio-cuenta>.workers.dev`.
+Alternativa: conectar el repo en **Workers Builds** con root `web`, build `npm ci && npm run build` y deploy `npx wrangler deploy`; después configurar los secretos en el dashboard. El dominio de producción es `https://nakama.raulalvaradot.com` (custom domain declarado en `web/wrangler.jsonc`); la URL `https://nakama-web.<subdominio-cuenta>.workers.dev` sigue disponible como respaldo.
 
 Publicar `public-catalog.json` en R2 (necesario para que `/api/catalog` responda):
 
