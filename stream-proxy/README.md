@@ -45,7 +45,7 @@ npx vercel login
 npx vercel deploy --prod --yes
 ```
 
-El proyecto de Vercel se llama `nakama-stream-proxy` y su URL de producción actual es `https://stream-proxy-ten.vercel.app`. Si cambia la URL, actualiza `web/shared/stream.ts` y redespliega `web` con `npm run build && npx wrangler deploy`.
+El proyecto de Vercel se llama `nakama-stream-proxy` y su URL de producción actual es `https://stream-proxy-ten.vercel.app`. Está conectado al repositorio `RaulAlvaradoT/Nakama` con **Root Directory `stream-proxy`** y rama de producción `main`: cada push a `main` redepliega el proxy automáticamente, además del despliegue manual con `npx vercel deploy --prod --yes`. Si cambia la URL, actualiza `web/shared/stream.ts` y redespliega `web` con `npm run build && npx wrangler deploy`.
 
 ## Límites
 
