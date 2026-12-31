@@ -304,6 +304,9 @@
 }
 
 .settings-page {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
   padding: clamp(18px, 2.6vw, 28px) var(--gutter) 0;
 }
 

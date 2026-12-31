@@ -203,7 +203,8 @@ button {
   min-height: var(--topbar-h);
   padding: 8px var(--gutter);
   background: rgba(7, 8, 10, 0.88);
-  border-bottom: 1px solid var(--line);
+  border: 0;
+  box-shadow: none;
   backdrop-filter: blur(14px);
 }
 
@@ -279,7 +280,8 @@ button {
   position: absolute;
   inset: 0 0 auto 0;
   background: linear-gradient(180deg, rgba(7, 8, 10, 0.72) 0%, rgba(7, 8, 10, 0.28) 62%, transparent 100%);
-  border-bottom-color: transparent;
+  border: 0;
+  box-shadow: none;
   backdrop-filter: none;
 }
 
