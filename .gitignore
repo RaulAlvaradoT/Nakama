@@ -3,6 +3,7 @@ node_modules/
 server/node_modules/
 scripts/node_modules/
 web/node_modules/
+web/.wrangler/
 
 # Web
 web/dist/

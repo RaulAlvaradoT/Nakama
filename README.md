@@ -1,6 +1,6 @@
 # Nakama
 
-Aplicación Android para ver **One Pace** en Android TV, Fire TV y móviles, con catálogo por sagas y arcos, perfiles personalizables, progreso sincronizado y reproductor propio.
+Aplicación Android y versión web para ver **One Pace** en Android TV, Fire TV, móviles y navegador, con catálogo por sagas y arcos, perfiles personalizables, progreso y reproductor propio.
 
 ## Descargas
 
@@ -11,6 +11,7 @@ Los APK firmados se publican en [GitHub Releases](https://github.com/RaulAlvarad
 - Actualización desde la app: **Ajustes > Actualizaciones > Buscar actualización**. La app comprueba novedades al arrancar una vez al día y verifica el SHA-256 del APK antes de instalarlo.
 - La app arranca en **modo amigos**: portadas públicas de sagas incluidas en la app, arcos como tarjetas solo texto y perfiles guardados solo en el dispositivo.
 - El PIN del editor desbloquea el **modo dueño**: muestra las portadas personales de R2 y carga los perfiles sincronizados.
+- **Versión web:** pública pero protegida con un PIN compartido de 8 dígitos, sin SEO ni indexación; instrucciones en [web/README.md](web/README.md).
 
 ## Características
 
@@ -21,6 +22,7 @@ Los APK firmados se publican en [GitHub Releases](https://github.com/RaulAlvarad
 - Interfaz adaptable: 3 columnas en TV, 2 en móvil horizontal y 1 en móvil vertical.
 - Reproductor Media3 con controles propios, cambio de fuente, barra del mar y salto acumulativo.
 - Cast desde móvil: a otro dispositivo con Nakama en la misma WiFi (Fire TV) o a Chromecast/Google TV con Google Cast.
+- Versión web con PIN compartido: catálogo y portadas públicas, arcos solo texto, perfiles/progreso locales y reproductor HTML5.
 - Búsqueda, ajustes y limpieza de progreso.
 - Editor de enlaces protegido con PIN.
 - Actualizaciones integradas mediante GitHub Releases.
@@ -30,6 +32,7 @@ Los APK firmados se publican en [GitHub Releases](https://github.com/RaulAlvarad
 ```text
 android/          App Android (Kotlin + Jetpack Compose + Media3)
 server/           API Node/Express + PostgreSQL
+web/              Web pública (React/Vite + Cloudflare Worker con puerta PIN)
 scripts/          Extracción y publicación del catálogo
 data/             Catálogo semilla y estadísticas
 assets/source/    Arte fuente (avatares, portadas, botones, marca)
@@ -63,6 +66,18 @@ npm run dev
 ```
 
 La API de producción está en `https://api-production-380eeb59.up.railway.app/`.
+
+### Web
+
+Requiere Node.js 20+. Desarrollo, secretos, PIN y despliegue en [web/README.md](web/README.md).
+
+```bash
+cd web
+npm install
+npm run build
+```
+
+`public-catalog.json` se publica en R2 desde el editor Android o con `scripts/publish-catalog.js`; la web lo consume mediante `/api/catalog` detrás del PIN.
 
 ## Documentación
 

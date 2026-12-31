@@ -140,3 +140,22 @@
 - [ ] No hay dobles activaciones al navegar rápido.
 - [ ] La app no se queda atascada al cambiar entre pantallas.
 - [ ] La interfaz táctil responde en móvil.
+
+## Web
+
+- [ ] Sin cookie, `/` muestra solo la pantalla de PIN; `/api/catalog` responde 401 y no se sirve el bundle ni portadas.
+- [ ] `GET /robots.txt` responde `User-agent: *` + `Disallow: /`; todas las respuestas llevan `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex`, CSP estricta y `Referrer-Policy: no-referrer`.
+- [ ] PIN incorrecto muestra “PIN incorrecto” sin entrar; probar muchos intentos seguidos muestra el aviso de demasiados intentos (429) y no permite entrar.
+- [ ] PIN correcto de 8 dígitos entra, crea cookie de 30 días y conserva el hash profundo (`#/arco/...`) tras el login.
+- [ ] Recargar con sesión válida mantiene el acceso; cerrar sesión desde Ajustes vuelve a la puerta y bloquea `/api/catalog`.
+- [ ] Rotar `ACCESS_PIN_HASH`/`SESSION_SECRET` y redesplegar invalida la sesión anterior.
+- [ ] La web muestra el catálogo real: sagas con portadas públicas, arcos solo texto y detalle de arco con la portada de su saga.
+- [ ] Búsqueda: filtros Todo/Pendientes/Vistos/Disponibles, sin resultados y ayuda con consulta vacía.
+- [ ] Reproductor: reproduce un episodio real de Pixeldrain, selector de fuentes funciona, reanudar desde el último minuto guardado, guardar cada 5 s/pausa, marcar visto al terminar y ofrecer siguiente episodio.
+- [ ] Si una fuente falla, prueba la siguiente y avisa; si fallan todas muestra error con enlace al arco.
+- [ ] Episodio sin fuentes muestra “Próximamente” sin reproductor; episodio/slug inexistente muestra “No encontrado”.
+- [ ] Crear, editar y eliminar perfil funciona; el progreso se guarda por perfil y eliminar un perfil borra su progreso.
+- [ ] Con `localStorage` corrupto o bloqueado la app arranca con estado vacío y avisa si no puede guardar.
+- [ ] Layout responsive en móvil y escritorio; foco visible con teclado; sin errores en consola.
+- [ ] Manifest e iconos cargan; no hay service worker ni caché offline.
+- [ ] En producción, `public-catalog.json` existe en R2 y no contiene portadas personales.

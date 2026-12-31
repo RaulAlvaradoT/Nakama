@@ -22,8 +22,13 @@ Backend (Node / Express) en Railway
   └─ PostgreSQL: sagas -> arcs -> episodes -> sources
 
 Cloudflare R2
-  ├─ catalog.json / version.json
+  ├─ catalog.json / public-catalog.json / version.json
   └─ Portadas/{KEY}.webp y Portadas/1920/{KEY}.webp
+
+Web pública (Cloudflare Workers static assets + Worker)
+  ├─ Puerta PIN (cookie firmada + rate limit)
+  ├─ SPA React/Vite: perfiles y progreso en localStorage
+  └─ /api/catalog -> R2 public-catalog.json
 
 GitHub Releases
   └─ Nakama-<versión>.apk (actualizaciones en la app)
@@ -148,6 +153,17 @@ ui/
 - La app comprueba novedades automáticamente como máximo una vez al día y muestra un punto dorado discreto en el icono de Ajustes de Inicio cuando hay actualización.
 - El repositorio debe ser público para que GitHub Releases se pueda descargar sin credenciales.
 
+## Web pública
+
+- Carpeta `web/`: SPA React + TypeScript + Vite servida por un Cloudflare Worker con static assets (`run_worker_first: true`). El despliegue es gratuito (Workers Free, 100.000 peticiones/día); el vídeo se carga directo desde Pixeldrain y no pasa por Cloudflare.
+- **Puerta PIN (`web/worker/`)**: `ACCESS_PIN_HASH` (SHA-256 del PIN de 8 dígitos) y `SESSION_SECRET` son secretos de Cloudflare; nunca están en Git. El login (`POST /api/login`) valida en tiempo constante, crea una cookie `nakama_session` firmada con HMAC (`HttpOnly`, `Secure`, `SameSite=Lax`, 30 días; `Secure` se omite en HTTP local) y aplica rate limit de 5 intentos/minuto por IP con el binding `LOGIN_RATE_LIMITER`. Rotar cualquiera de los dos secretos invalida las sesiones.
+- **Rutas protegidas**: sin cookie válida, `/api/*` responde 401 JSON y el resto devuelve la pantalla de PIN autogenerada (HTML/CSS/JS con nonce por request). Con cookie, `/api/catalog` descarga `public-catalog.json` de R2 y el resto se sirve con `env.ASSETS.fetch`.
+- **Sin SEO**: todas las respuestas llevan `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, HSTS, `Permissions-Policy` cerrada y CSP estricta; la app no usa atributos `style` inline. `robots.txt` responde `Disallow: /`; no hay sitemap, Open Graph ni Twitter cards; previews de Workers desactivados.
+- **SPA (`web/src/`)**: rutas hash (`#/perfiles`, `#/`, `#/saga/:slug`, `#/arco/:slug`, `#/ver/:episodeKey`, `#/buscar`, `#/ajustes`); catálogo validado con Zod; portadas públicas copiadas por `web/scripts/sync-assets.mjs`; arcos solo texto y portada de arco = portada pública de su saga; reproductor HTML5 con selector de fuentes, reanudar, guardado cada 5 s/pausa/fin/página oculta, `ended` marca visto y ofrece siguiente episodio, error de vídeo prueba la siguiente fuente.
+- **Datos locales**: `localStorage` clave `nakama.web.v1` con perfiles y progreso por perfil; sin sincronización ni modo dueño/editor. Sin service worker para no dejar copias offline detrás del PIN.
+- **Catálogo público**: `server/src/publicCatalog.js` (`toPublicCatalog`) elimina `coverKey`, `coverUrl` y `coverLargeUrl`; `server/src/r2.js` y `scripts/publish-catalog.js` suben `public-catalog.json` (cache 60 s). `catalog.json` y `version.json` siguen igual para Android.
+- **Límites**: PIN compartido sin revocación individual; el catálogo de R2 y los enlaces de vídeo siguen siendo públicos por URL directa; la puerta protege la web, no esos datos.
+
 ## Backend
 
 - `src/index.js`: middlewares, rate limit, rutas y arranque.
@@ -156,7 +172,8 @@ ui/
 - `src/routes/progress.js`: progreso y borrado.
 - `src/routes/admin.js`: login con PIN, episodios, fuentes, portadas y publicación del catálogo.
 - `src/security.js`: hash y verificación del PIN del editor.
-- `src/r2.js`: subida de `catalog.json` y `version.json` a R2 mediante S3.
+- `src/r2.js`: subida de `catalog.json`, `public-catalog.json` (sin portadas personales) y `version.json` a R2 mediante S3.
+- `src/publicCatalog.js`: saneado del catálogo para la web (`toPublicCatalog`).
 - `src/catalog.js`: consultas SQL, agrupación y caché por versión.
 - `src/seed.js`: importa `data/catalog.seed.json` si la base está vacía.
 
@@ -172,12 +189,13 @@ Tablas: `sagas`, `arcs`, `episodes`, `sources`, `profiles`, `progress`, `setting
 ### Catálogo y portadas
 
 - El catálogo de la API se cachea en memoria por `version`; los cambios del editor o de portadas llaman a `touchCatalog()`.
-- `POST /api/v1/admin/publish-catalog` sube `catalog.json` y `version.json` a R2 con el mismo formato que el script local. Requiere las variables `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` y `R2_SECRET_KEY` en Railway.
+- `POST /api/v1/admin/publish-catalog` sube `catalog.json`, `public-catalog.json` y `version.json` a R2 con el mismo formato que el script local. Requiere las variables `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` y `R2_SECRET_KEY` en Railway.
 - `coverKey` genera `Portadas/{KEY}.webp` y `Portadas/1920/{KEY}.webp` en R2.
 - Si no hay portada, la app muestra un fondo genérico con “ONE PACE”. En modo amigos las sagas usan las portadas públicas empaquetadas y los arcos heredan la portada de su saga.
 
 ## Recursos y costos
 
+- La versión web usa Cloudflare Workers Free (100.000 peticiones/día; vídeo directo de Pixeldrain), R2 para `public-catalog.json` y sin backend en tiempo de ejecución.
 - La app no pide el catálogo a Railway al arrancar: usa R2 y el catálogo local.
 - Las portadas se sirven desde R2 y quedan en la caché de disco de Coil.
 - El catálogo y los perfiles se sincronizan como máximo una vez al día; las acciones manuales de Ajustes fuerza la sincronización.
@@ -190,5 +208,6 @@ Tablas: `sagas`, `arcs`, `episodes`, `sources`, `profiles`, `progress`, `setting
 - No hay cuentas de usuario. En modo dueño, los perfiles y el progreso se comparten entre los dispositivos del dueño a través de la API.
 - En modo amigos, los perfiles y el progreso son locales de cada dispositivo.
 - El modo dueño y el editor de enlaces están protegidos por el PIN; el PIN no se guarda en el repositorio.
+- La web usa un PIN compartido de 8 dígitos con sesiones de 30 días; no hay cuentas ni revocación individual, y el catálogo/portadas públicas de la web no incluyen portadas personales.
 - La app no aloja vídeos: enlaza fuentes públicas de One Pace.
 - Las portadas de R2 siguen siendo accesibles por URL directa si alguien conoce la URL; la app no las muestra ni las solicita en modo amigos.

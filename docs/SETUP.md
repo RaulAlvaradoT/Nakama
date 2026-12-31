@@ -14,6 +14,7 @@
 ```text
 android/        App Android
 server/         API Express
+web/            Web pública (React/Vite + Workers con puerta PIN)
 scripts/        Extracción y publicación del catálogo
 data/           Catálogo semilla
 assets/source/  Arte fuente
@@ -79,7 +80,7 @@ cp .env.example .env
 npm run publish-catalog
 ```
 
-El token de R2 necesita permiso **Object Read & Write** sobre el bucket.
+El token de R2 necesita permiso **Object Read & Write** sobre el bucket. La publicación sube `catalog.json`, `public-catalog.json` (sin portadas personales, para la web) y `version.json`.
 
 ## Android
 
@@ -152,6 +153,58 @@ La app consulta la última release publicada en GitHub y ofrece instalar el APK 
 - **Cast local Nakama:** ambos dispositivos deben estar en la misma WiFi sin aislamiento de clientes y con la app Nakama abierta en el Fire TV/Android TV. La app de TV abre los puertos `47777` (HTTP) y `47778` (descubrimiento UDP).
 - **Google Cast:** usa el receptor por defecto de Google (`CC1AD845`); funciona en Chromecast y Google TV, no en Fire TV. Para formatos no compatibles con el receptor por defecto (MKV, subtítulos embebidos) haría falta un Web Receiver propio.
 
+## Web (Cloudflare Workers)
+
+La versión web vive en `web/` y se sirve con un Cloudflare Worker (`nakama-web`) que hace de puerta con PIN y sirve la SPA estática. Guía detallada en [web/README.md](../web/README.md).
+
+Requisitos: Node.js 20+, cuenta de Cloudflare con Workers (plan Free), acceso a R2 para publicar el catálogo.
+
+Desarrollo local:
+
+```bash
+cd web
+npm install
+node scripts/set-pin.mjs        # genera ACCESS_PIN_HASH y SESSION_SECRET
+# crea web/.dev.vars con ambos valores (ignorado por Git)
+npx wrangler dev --port 8787    # Worker + puerta en http://127.0.0.1:8787
+npm run dev                     # Vite en http://localhost:5173 con proxy /api
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
+
+Secretos de producción (desde `web/`):
+
+```bash
+npx wrangler secret put ACCESS_PIN_HASH
+npx wrangler secret put SESSION_SECRET
+```
+
+- `ACCESS_PIN_HASH`: SHA-256 hex del PIN compartido de 8 dígitos.
+- `SESSION_SECRET`: 64 caracteres hex aleatorios para firmar cookies.
+- `R2_PUBLIC_BASE` ya está como variable en `web/wrangler.jsonc`.
+- No guardes el PIN ni los secretos en Git ni los compartas por chat.
+
+Despliegue:
+
+```bash
+cd web
+npm run build
+npx wrangler deploy
+```
+
+Alternativa: conectar el repo en **Workers Builds** con root `web`, build `npm ci && npm run build` y deploy `npx wrangler deploy`; después configurar los secretos en el dashboard. La URL gratuita es `https://nakama-web.<subdominio-cuenta>.workers.dev`.
+
+Publicar `public-catalog.json` en R2 (necesario para que `/api/catalog` responda):
+
+- Desde el editor Android: **Publicar catálogo en R2** (el servidor actualizado sube también `public-catalog.json`).
+- O con `cd scripts && npm run publish-catalog`.
+
+Rotar el PIN: generar un nuevo `ACCESS_PIN_HASH` y `SESSION_SECRET`, actualizar ambos secretos y redesplegar/reiniciar. Las cookies anteriores quedan invalidadas.
+
+Límites: Workers Free incluye 100.000 peticiones/día por cuenta; como la puerta intercepta todo, cuentan HTML, JS, CSS, portadas y `/api/catalog`. El vídeo va directo de Pixeldrain y no cuenta. Si se supera el límite diario, la web falla hasta las 00:00 UTC sin cargos automáticos. La puerta protege la web, pero no oculta `catalog.json` ni los enlaces públicos de R2/Pixeldrain.
+
 ## Railway
 
 - Proyecto: `Nakama`.
@@ -167,7 +220,7 @@ La app consulta la última release publicada en GitHub y ofrece instalar el APK 
 ## Cloudflare R2
 
 - Bucket `onepace-portadas`, dominio público de lectura configurado en `R2_PUBLIC_URL`.
-- Catálogo estático: `catalog.json` y `version.json` en la raíz del bucket.
+- Catálogo estático: `catalog.json`, `public-catalog.json` (sin portadas personales, para la web) y `version.json` en la raíz del bucket.
 - Desde el editor (móvil) se puede pulsar **Publicar catálogo en R2**; usa las variables `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` y `R2_SECRET_KEY` del servidor.
 - Portadas normales: `Portadas/<KEY>.webp` (800×450).
 - Portadas grandes: `Portadas/1920/<KEY>.webp` (1920×1080).

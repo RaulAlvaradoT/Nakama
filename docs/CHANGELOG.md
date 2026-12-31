@@ -1,5 +1,15 @@
 # Cambios
 
+## Web 1.0.0
+
+- Nueva versión web pública en `web/` con React + TypeScript + Vite y Cloudflare Workers.
+- Acceso con PIN compartido de 8 dígitos validado en el Worker: hash como secreto, cookie de sesión HMAC de 30 días, rate limit de 5 intentos/minuto por IP y rotación de PIN que invalida sesiones.
+- Sin SEO: `X-Robots-Tag` noindex/nofollow/noarchive/nosnippet/noimageindex, `robots.txt` con `Disallow: /`, sin sitemap/Open Graph/Twitter y previews desactivados; CSP estricta y cabeceras de seguridad en todas las respuestas.
+- Catálogo público saneado `public-catalog.json` (sin `coverKey`/`coverUrl`/`coverLargeUrl` personales) publicado por el servidor y el script; la web lo consume vía `/api/catalog` solo con sesión.
+- Web con portadas públicas de sagas, arcos solo texto, portada de arco = portada de su saga, búsqueda, perfiles y progreso en `localStorage`, reproductor HTML5 con selector de fuentes, reanudar, guardado de progreso cada 5 s/pausa/fin, marcar visto y siguiente episodio.
+- Manifest PWA instalable sin service worker offline; la web no incluye modo dueño, editor, sincronización ni cast.
+- Documentación de desarrollo, secretos, despliegue y pruebas en `web/README.md`, `docs/ARCHITECTURE.md`, `docs/SETUP.md` y `docs/TESTING.md`.
+
 ## 1.3.1
 
 - Portadas públicas de sagas empaquetadas en la app (`assets/source/covers public/` → `public_saga_*.webp`), visibles en modo amigos sin depender de R2.

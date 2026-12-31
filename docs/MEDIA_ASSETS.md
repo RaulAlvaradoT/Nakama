@@ -65,6 +65,7 @@ Reglas en modo amigos (`CatalogCache.showCovers == false`):
 - Las tarjetas de arco dentro de una saga son **solo texto** (sin imagen ni placeholder).
 - La portada de un arco (detalle, hero, búsqueda, reproductor y respaldo) es la portada pública de su saga mediante `ArcDto.coverFor(large, saga)`.
 - No se solicitan ni precargan portadas de R2.
+- La web pública copia estos mismos WebP (y los avatares, la fuente Bebas Neue y los iconos de marca) mediante `web/scripts/sync-assets.mjs` a `web/public/covers/`, `web/public/avatars/`, `web/public/fonts/` y `web/public/icons/`; esas carpetas generadas se ignoran en Git.
 
 Generación con ffmpeg (recorte centrado 16:9):
 
