@@ -1,0 +1,27 @@
+@font-face {
+  font-family: "Bebas Neue";
+  src: url("/fonts/bebas-neue.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #07080a;
+  --bg-2: #0b0d11;
+  --surface: #11151b;
+  --surface-2: #171c24;
+  --red: #e11d2e;
+  --red-2: #ff3b4e;
+  --cyan: #6ee7f9;
+  --gold: #f6c453;
+  --text: #f4f0e8;
+  --muted: #9aa3af;
+  --green: #86efac;
+  --line: rgba(244, 240, 232, 0.11);
+  --line-strong: rgba(244, 240, 232, 0.2);
+  --display: "Bebas Neue", "Arial Narrow", Impact, sans-serif;
+  --sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius: 16px;
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+}
