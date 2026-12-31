@@ -7,6 +7,7 @@ import {
   avatarUrl,
 } from "../lib/assets";
 import type { Profile, ProfileInput } from "../lib/state";
+import { BackIcon } from "./Icons";
 
 interface ProfileEditorDialogProps {
   mode: "create" | "edit";
@@ -25,7 +26,6 @@ export default function ProfileEditorDialog({
 }: ProfileEditorDialogProps) {
   const [name, setName] = useState(initial?.displayName ?? "");
   const [avatarKey, setAvatarKey] = useState(initial?.avatarKey ?? "initial");
-  const [color, setColor] = useState(initial?.color ?? DEFAULT_PROFILE_COLOR);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const titleId = useId();
@@ -39,6 +39,8 @@ export default function ProfileEditorDialog({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
+  const color = initial?.color ?? DEFAULT_PROFILE_COLOR;
+  const colorIndex = Math.max(0, PROFILE_COLORS.indexOf(color));
   const trimmed = name.trim();
   const validName = trimmed.length >= 1 && trimmed.length <= 24;
 
@@ -52,7 +54,6 @@ export default function ProfileEditorDialog({
     onSave({ displayName: trimmed, avatarKey, color });
   }
 
-  const colorIndex = Math.max(0, PROFILE_COLORS.indexOf(color));
   const selectedAvatarUrl = avatarUrl(avatarKey);
   const previewInitial = trimmed.charAt(0).toUpperCase() || "?";
 
@@ -65,13 +66,10 @@ export default function ProfileEditorDialog({
         aria-labelledby={titleId}
       >
         <div className="dialog-head">
-          <div>
-            <p className="eyebrow">{mode === "create" ? "Nuevo perfil" : "Editar perfil"}</p>
-            <h2 id={titleId}>{mode === "create" ? "¿Cómo te llamas?" : "Ajusta tu perfil"}</h2>
-          </div>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="Cerrar">
-            ×
+          <button type="button" className="icon-back" onClick={onClose} aria-label="Volver">
+            <BackIcon />
           </button>
+          <h2 id={titleId}>{mode === "create" ? "Nuevo perfil" : "Editar perfil"}</h2>
         </div>
 
         <form onSubmit={handleSubmit} className="profile-form">
@@ -89,25 +87,23 @@ export default function ProfileEditorDialog({
                 {previewInitial}
               </span>
             )}
-            <div>
-              <p className="profile-preview-name">{trimmed || "Tu nombre"}</p>
-              <p className="muted">Así te verán en Nakama</p>
+            <div className="profile-preview-field">
+              <label className="field-label" htmlFor={inputId}>
+                Nombre del perfil
+              </label>
+              <input
+                id={inputId}
+                className="text-input"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="Escribe un nombre"
+                maxLength={24}
+                autoComplete="off"
+                autoFocus
+              />
+              <p className="field-help">Puedes cambiarlo cuando quieras.</p>
             </div>
           </div>
-
-          <label className="field-label" htmlFor={inputId}>
-            Nombre del perfil
-          </label>
-          <input
-            id={inputId}
-            className="text-input"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="Escribe un nombre"
-            maxLength={24}
-            autoComplete="off"
-            autoFocus
-          />
           {error && (
             <p className="form-error" role="alert">
               {error}
@@ -116,6 +112,7 @@ export default function ProfileEditorDialog({
 
           <fieldset className="field-group">
             <legend>Foto de perfil</legend>
+            <p className="field-help">Elige una imagen de la galería de Nakama.</p>
             <div className="avatar-grid">
               {AVATAR_KEYS.map((key) => {
                 const url = avatarUrl(key);
@@ -135,8 +132,8 @@ export default function ProfileEditorDialog({
                         className="avatar-option-image"
                         src={url}
                         alt=""
-                        width={56}
-                        height={56}
+                        width={64}
+                        height={64}
                         loading="lazy"
                       />
                     ) : (
@@ -154,26 +151,7 @@ export default function ProfileEditorDialog({
             </div>
           </fieldset>
 
-          <fieldset className="field-group">
-            <legend>Color</legend>
-            <div className="color-row">
-              {PROFILE_COLORS.map((option, index) => (
-                <button
-                  key={option}
-                  type="button"
-                  className={`color-swatch color-${index}${color === option ? " is-selected" : ""}`}
-                  aria-label={`Color ${option}`}
-                  aria-pressed={color === option}
-                  onClick={() => setColor(option)}
-                />
-              ))}
-            </div>
-          </fieldset>
-
           <div className="dialog-actions">
-            <button type="button" className="btn btn-ghost" onClick={onClose}>
-              Cancelar
-            </button>
             <button type="submit" className="btn btn-primary" disabled={!validName}>
               {mode === "create" ? "Crear perfil" : "Guardar cambios"}
             </button>
@@ -182,28 +160,35 @@ export default function ProfileEditorDialog({
 
         {mode === "edit" && initial && onDelete && (
           <div className="delete-zone">
+            <h3 className="delete-title">Eliminar perfil</h3>
             {!confirmDelete ? (
-              <button
-                type="button"
-                className="btn btn-danger-outline"
-                onClick={() => setConfirmDelete(true)}
-              >
-                Eliminar este perfil
-              </button>
+              <>
+                <p className="muted">Se borrarán también su progreso y su historial.</p>
+                <button
+                  type="button"
+                  className="btn btn-ghost delete-trigger"
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  Eliminar este perfil
+                </button>
+              </>
             ) : (
               <div className="delete-confirm">
                 <p>¿Eliminar a {initial.displayName} para siempre?</p>
-                <p className="muted">Se borrarán también su progreso y su historial.</p>
                 <div className="dialog-actions">
+                  <button
+                    type="button"
+                    className="btn btn-danger"
+                    onClick={onDelete}
+                  >
+                    Sí, eliminar
+                  </button>
                   <button
                     type="button"
                     className="btn btn-ghost"
                     onClick={() => setConfirmDelete(false)}
                   >
                     No, conservar
-                  </button>
-                  <button type="button" className="btn btn-danger" onClick={onDelete}>
-                    Sí, eliminar
                   </button>
                 </div>
               </div>

@@ -79,12 +79,19 @@ afterEach(() => {
 });
 
 describe("HomeScreen", () => {
-  it("sin progreso muestra la saga destacada y las tarjetas con portada pública", async () => {
+  it("sin progreso muestra la saga destacada, el logo en la barra superior y las tarjetas con portada pública", async () => {
     seedState(false);
     renderApp(["/"]);
     expect(await screen.findByText("SAGA DESTACADA")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "East Blue" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ver saga" })).toBeInTheDocument();
+
+    const brand = screen.getByRole("link", { name: "Nakama, inicio" });
+    expect(brand).toHaveAttribute("href", "/");
+    expect(brand.querySelector('img[src="/brand/logo.png"]')).not.toBeNull();
+    expect(screen.queryByRole("link", { name: "Buscar" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ajustes" })).toHaveAttribute("href", "/ajustes");
+    expect(screen.getByRole("link", { name: "Perfil de Amigo" })).toHaveAttribute("href", "/perfiles");
 
     const hero = document.querySelector('img[src="/covers/public_saga_east_blue_large.webp"]');
     expect(hero).not.toBeNull();
@@ -97,7 +104,7 @@ describe("HomeScreen", () => {
     expect(cardImage).toHaveAttribute("loading", "lazy");
   });
 
-  it("con progreso reanudable muestra CONTINUAR VIENDO y enlaces a reproducir y al arco", async () => {
+  it("con progreso reanudable muestra CONTINUAR VIENDO, barra de progreso y enlaces a reproducir y al arco", async () => {
     seedState(true);
     renderApp(["/"]);
     expect(await screen.findByText(/CONTINUAR VIENDO/)).toBeInTheDocument();
@@ -106,5 +113,9 @@ describe("HomeScreen", () => {
     const arc = screen.getByRole("link", { name: "Ver arco" });
     await waitFor(() => expect(resume).toHaveAttribute("href", "/ver/romance-dawn-01"));
     expect(arc).toHaveAttribute("href", "/arco/romance-dawn");
+    expect(resume.querySelector("svg")).not.toBeNull();
+    const progress = screen.getByRole("progressbar", { name: "Progreso del episodio" });
+    expect(progress).toHaveAttribute("value", "60000");
+    expect(progress).toHaveAttribute("max", "100000");
   });
 });

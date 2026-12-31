@@ -38,16 +38,25 @@ afterEach(() => {
 });
 
 describe("ProfilesScreen", () => {
-  it("sin perfiles muestra el selector y Añadir perfil", async () => {
+  it("sin perfiles muestra el logo, el selector y Añadir perfil sin aviso de acceso privado", async () => {
     renderApp(["/perfiles"]);
     expect(await screen.findByText("¿Quién está viendo?")).toBeInTheDocument();
+    const logo = screen.getByRole("img", { name: "Nakama" });
+    expect(logo).toHaveAttribute("src", "/brand/logo.png");
+    expect(logo).toHaveAttribute("width", "86");
+    expect(logo).toHaveAttribute("height", "86");
     expect(screen.getByRole("button", { name: /Añadir perfil/ })).toBeInTheDocument();
+    expect(screen.queryByText(/Acceso privado con PIN/)).not.toBeInTheDocument();
   });
 
-  it("con perfiles muestra el nombre y permite entrar", async () => {
+  it("con perfiles muestra el nombre, la última sesión y permite entrar", async () => {
     seedProfile();
     const { router } = renderApp(["/perfiles"]);
     expect(await screen.findByRole("button", { name: "Amigo" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Nakama" })).toHaveAttribute("src", "/brand/logo.png");
+    expect(screen.getByText("Última sesión")).toBeInTheDocument();
+    expect(screen.queryByText("Toca para entrar")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Acceso privado con PIN/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Amigo" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/"));
   });
@@ -56,29 +65,49 @@ describe("ProfilesScreen", () => {
     const { router } = renderApp(["/perfiles"]);
     fireEvent.click(await screen.findByRole("button", { name: /Añadir perfil/ }));
     const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("heading", { name: "Nuevo perfil" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Volver" }).querySelector("svg")).not.toBeNull();
+    expect(within(dialog).queryByText(/Color/i)).not.toBeInTheDocument();
+    expect(dialog.querySelector(".color-row")).toBeNull();
+    expect(within(dialog).getByRole("group", { name: "Foto de perfil" })).toBeInTheDocument();
+    expect(within(dialog).getByRole("button", { name: "Inicial" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(within(dialog).getByRole("button", { name: "Luffy" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
     const save = within(dialog).getByRole("button", { name: "Crear perfil" });
     expect(save).toBeDisabled();
     fireEvent.change(within(dialog).getByLabelText("Nombre del perfil"), {
       target: { value: "Amigo" },
     });
     expect(save).toBeEnabled();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Luffy" }));
+    expect(within(dialog).getByRole("button", { name: "Luffy" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     fireEvent.click(save);
     await waitFor(() => expect(router.state.location.pathname).toBe("/"));
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
-    expect(saved.profiles[0].displayName).toBe("Amigo");
+    expect(saved.profiles[0]).toMatchObject({ displayName: "Amigo", avatarKey: "luffy", color: "#E11D2E" });
   });
 
-  it("edita el nombre de un perfil", async () => {
+  it("edita el nombre de un perfil sin selector de color", async () => {
     seedProfile();
     renderApp(["/perfiles"]);
     fireEvent.click(await screen.findByRole("button", { name: /Editar perfil/ }));
     const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).queryByText(/Color/i)).not.toBeInTheDocument();
+    expect(dialog.querySelector(".color-row")).toBeNull();
     const input = within(dialog).getByLabelText("Nombre del perfil");
     fireEvent.change(input, { target: { value: "Nuevo" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Guardar cambios" }));
     expect(await screen.findByRole("button", { name: "Nuevo" })).toBeInTheDocument();
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
-    expect(saved.profiles[0].displayName).toBe("Nuevo");
+    expect(saved.profiles[0]).toMatchObject({ displayName: "Nuevo", color: "#E11D2E" });
   });
 
   it("elimina un perfil tras confirmar", async () => {

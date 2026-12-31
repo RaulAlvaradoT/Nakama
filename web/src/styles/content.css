@@ -1,54 +1,16 @@
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
-  background: rgba(7, 8, 10, 0.6);
-  color: var(--text);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  backdrop-filter: blur(6px);
-  transition:
-    border-color 120ms ease,
-    color 120ms ease;
-}
-
-.back-link:hover {
-  border-color: var(--cyan);
-  color: var(--cyan);
-}
-
 .saga-page {
-  padding-top: 24px;
+  padding-top: 0;
 }
 
 .saga-hero {
   position: relative;
-  min-height: clamp(340px, 48vh, 470px);
+  min-height: clamp(320px, 44vh, 470px);
   display: flex;
   align-items: flex-end;
   overflow: hidden;
-  border-radius: 24px;
-  border: 1px solid var(--line);
   background:
     radial-gradient(circle at 78% 18%, rgba(225, 29, 46, 0.28), transparent 55%),
     linear-gradient(150deg, #1a1d24, #0c0f14 60%, #2a0c12);
-  box-shadow: var(--shadow);
 }
 
 .saga-hero-img {
@@ -63,131 +25,163 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(0deg, rgba(7, 8, 10, 0.96) 0%, rgba(7, 8, 10, 0.5) 46%, rgba(7, 8, 10, 0.18) 100%),
-    linear-gradient(90deg, rgba(7, 8, 10, 0.78), transparent 65%);
+    linear-gradient(0deg, var(--bg) 0%, rgba(7, 8, 10, 0.6) 48%, rgba(7, 8, 10, 0.08) 100%),
+    linear-gradient(90deg, rgba(7, 8, 10, 0.7), transparent 62%);
   pointer-events: none;
 }
 
-.saga-hero .back-link {
+.saga-hero-top {
   position: absolute;
-  top: 18px;
-  left: 18px;
+  top: 14px;
+  left: var(--gutter);
   z-index: 2;
+}
+
+.saga-hero-top .icon-back {
+  width: 44px;
+  height: 44px;
+  background: rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(4px);
+}
+
+.saga-hero-top .icon-back:hover {
+  background: rgba(0, 0, 0, 0.62);
+  color: var(--cyan);
 }
 
 .saga-hero-content {
   position: relative;
   z-index: 1;
-  width: min(100%, 780px);
-  padding: clamp(24px, 4vw, 44px);
+  width: min(100%, 840px);
+  padding: 64px var(--gutter) clamp(16px, 2.4vw, 26px);
 }
 
 .saga-hero-content h1 {
-  margin-top: 8px;
+  margin-top: 5px;
   font-family: var(--display);
-  font-size: clamp(46px, 7vw, 84px);
+  font-size: clamp(40px, 5.6vw, 70px);
   font-weight: 400;
-  line-height: 0.88;
+  line-height: 0.9;
   letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
 }
 
 .saga-description {
-  margin-top: 12px;
-  max-width: 640px;
+  margin-top: 10px;
+  max-width: 680px;
   color: var(--text);
-  opacity: 0.82;
-  font-size: 14px;
+  opacity: 0.8;
+  font-size: clamp(12px, 1.2vw, 14px);
+  line-height: 1.55;
 }
 
 .arc-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-  gap: 14px;
-  margin-top: clamp(20px, 3vw, 30px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.6vw, 16px);
+  padding: clamp(14px, 2vw, 20px) var(--gutter) 0;
 }
 
 .arc-card {
   display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 18px 18px 18px 16px;
-  border-radius: 14px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 13px 16px;
+  border-radius: var(--radius-btn);
   border: 1px solid var(--line);
-  background: linear-gradient(155deg, rgba(23, 28, 36, 0.86), rgba(17, 21, 27, 0.95));
+  background: var(--surface);
+  color: var(--text);
   transition:
-    transform 130ms ease,
-    border-color 130ms ease,
-    background-color 130ms ease;
+    transform 120ms ease,
+    border-color 120ms ease,
+    background-color 120ms ease;
 }
 
 .arc-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(110, 231, 249, 0.55);
+  border-color: rgba(110, 231, 249, 0.6);
   background: var(--surface-2);
 }
 
-.arc-card-index {
-  flex: none;
-  min-width: 38px;
-  color: rgba(110, 231, 249, 0.7);
-  font-family: var(--display);
-  font-size: 30px;
-  line-height: 1;
+.arc-card.is-pending {
+  border-color: rgba(246, 196, 83, 0.24);
 }
 
-.arc-card.is-pending .arc-card-index {
-  color: rgba(246, 196, 83, 0.78);
-}
-
-.arc-card-main {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+.arc-card.is-pending:hover {
+  border-color: var(--cyan);
 }
 
 .arc-card-title {
+  overflow: hidden;
   font-family: var(--display);
-  font-size: 27px;
+  font-size: 24px;
   line-height: 1;
   letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .arc-card-meta {
-  margin-top: 5px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.3;
 }
 
-.arc-card-arrow {
-  margin-left: auto;
-  flex: none;
-  color: var(--cyan);
-  font-size: 20px;
-}
-
-.arc-card.is-pending .arc-card-arrow {
+.arc-card.is-pending .arc-card-meta {
   color: var(--gold);
 }
 
 .arc-page {
-  padding-top: 24px;
+  padding: clamp(10px, 1.6vw, 18px) var(--gutter) 0;
 }
 
-.arc-top {
+.arc-topbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 12px -8px;
+}
+
+.arc-topbar h1 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--display);
+  font-size: clamp(26px, 3.2vw, 36px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arc-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(20px, 4vw, 42px);
+  grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+  grid-template-areas: "episodes detail";
+  gap: clamp(16px, 2.2vw, 28px);
   align-items: start;
+}
+
+.arc-detail-panel {
+  grid-area: detail;
+  min-width: 0;
+}
+
+.arc-episodes-panel {
+  grid-area: episodes;
+  min-width: 0;
 }
 
 .arc-cover {
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--bg-2);
-  box-shadow: var(--shadow);
 }
 
 .arc-cover-img {
@@ -199,68 +193,79 @@
 }
 
 .arc-info {
-  padding: 4px 0;
+  padding: 14px 2px 0;
 }
 
-.arc-info .back-link {
-  margin-bottom: 18px;
-}
-
-.arc-info h1 {
-  margin-top: 8px;
-  font-family: var(--display);
-  font-size: clamp(42px, 5.4vw, 72px);
-  font-weight: 400;
-  line-height: 0.9;
-  letter-spacing: 0.02em;
+.arc-info .eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.16em;
 }
 
 .arc-meta {
-  margin-top: 10px;
-  color: var(--cyan);
+  margin-top: 6px;
+  color: var(--muted);
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
 }
 
 .arc-description {
-  margin-top: 14px;
+  margin-top: 12px;
+  max-width: 72ch;
   color: var(--text);
   opacity: 0.84;
   font-size: 14px;
-  line-height: 1.65;
+  line-height: 1.6;
 }
 
 .arc-info .btn {
-  margin-top: 22px;
+  margin-top: 16px;
 }
 
-.episodes-section {
-  margin-top: clamp(28px, 4vw, 42px);
+.episodes-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px 8px;
+}
+
+.episodes-head h2 {
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.episodes-head .muted {
+  font-size: 11px;
+  white-space: nowrap;
 }
 
 .episode-list {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 
 .episode-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: var(--surface);
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(244, 240, 232, 0.07);
+  background: rgba(17, 21, 27, 0.68);
   color: var(--text);
   transition:
     border-color 120ms ease,
-    background-color 120ms ease;
+    background-color 120ms ease,
+    transform 120ms ease;
 }
 
 a.episode-row:hover {
-  border-color: rgba(110, 231, 249, 0.55);
-  background: var(--surface-2);
+  border-color: rgba(110, 231, 249, 0.6);
+  background: rgba(110, 231, 249, 0.08);
 }
 
 .episode-row.is-disabled {
@@ -269,10 +274,10 @@ a.episode-row:hover {
 
 .episode-number {
   flex: none;
-  min-width: 34px;
+  min-width: 28px;
   color: var(--cyan);
   font-family: var(--display);
-  font-size: 25px;
+  font-size: 22px;
   line-height: 1;
 }
 
@@ -285,29 +290,31 @@ a.episode-row:hover {
 .episode-title {
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.3;
 }
 
 .episode-meta {
   margin-top: 2px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 11px;
 }
 
 .episode-badge {
   margin-left: auto;
   flex: none;
-  padding: 5px 10px;
-  border-radius: 999px;
+  padding: 4px 8px;
+  border-radius: 4px;
   border: 1px solid var(--line-strong);
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.08em;
+  line-height: 1.2;
   text-transform: uppercase;
 }
 
 .episode-badge--watched {
-  border-color: rgba(134, 239, 172, 0.45);
-  background: rgba(134, 239, 172, 0.1);
+  border-color: rgba(61, 220, 151, 0.45);
+  background: rgba(61, 220, 151, 0.1);
   color: var(--green);
 }
 
@@ -324,20 +331,18 @@ a.episode-row:hover {
 }
 
 .search-page {
-  max-width: 900px;
-  margin: 0 auto;
-  padding-top: 28px;
+  padding: clamp(18px, 2.6vw, 28px) var(--gutter) 0;
 }
 
 .search-bar {
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
 .search-input {
   width: 100%;
-  min-height: 52px;
-  padding: 0 18px;
-  border-radius: 14px;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: var(--radius-btn);
   border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--text);
@@ -358,13 +363,13 @@ a.episode-row:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 14px 0 22px;
+  margin: 12px 0 18px;
 }
 
 .chip {
-  min-height: 38px;
-  padding: 0 16px;
-  border-radius: 999px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--muted);
@@ -389,8 +394,8 @@ a.episode-row:hover {
 }
 
 .search-help {
-  padding: 28px 4px;
-  font-size: 14px;
+  padding: 20px 2px;
+  font-size: 13px;
 }
 
 .search-empty {
@@ -400,7 +405,7 @@ a.episode-row:hover {
 
 .search-empty h2 {
   font-family: var(--display);
-  font-size: 36px;
+  font-size: 32px;
   font-weight: 400;
   line-height: 1;
 }
@@ -411,14 +416,14 @@ a.episode-row:hover {
 
 .search-results {
   display: grid;
-  gap: 24px;
+  gap: 22px;
 }
 
 .result-heading {
   margin-bottom: 8px;
   color: var(--muted);
   font-family: var(--display);
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -426,15 +431,15 @@ a.episode-row:hover {
 
 .result-list {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 
 .search-row {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 10px;
-  border-radius: 14px;
+  gap: 12px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--text);
@@ -444,7 +449,7 @@ a.episode-row:hover {
 }
 
 a.search-row:hover {
-  border-color: rgba(110, 231, 249, 0.55);
+  border-color: rgba(110, 231, 249, 0.6);
   background: var(--surface-2);
 }
 
@@ -458,7 +463,7 @@ a.search-row:hover {
   width: 112px;
   height: 63px;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 6px;
   background: var(--bg-2);
 }
 
@@ -470,13 +475,13 @@ a.search-row:hover {
 
 .search-thumb .cover-fallback {
   padding: 4px;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .search-row-text {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
 }
 
@@ -490,24 +495,45 @@ a.search-row:hover {
   font-size: 12px;
 }
 
-@media (max-width: 900px) {
-  .arc-top {
+@media (max-width: 1000px) {
+  .arc-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  .arc-layout {
     grid-template-columns: 1fr;
+    grid-template-areas:
+      "detail"
+      "episodes";
+    gap: 16px;
+  }
+
+  .arc-info .btn {
+    width: 100%;
   }
 }
 
 @media (max-width: 640px) {
   .saga-hero {
-    min-height: 380px;
-    border-radius: 18px;
+    min-height: 300px;
   }
 
-  .arc-cover {
-    border-radius: 16px;
+  .saga-hero-content {
+    padding-top: 58px;
   }
 
   .arc-grid {
     grid-template-columns: 1fr;
+  }
+
+  .arc-card {
+    padding: 12px 14px;
+  }
+
+  .arc-card-title {
+    font-size: 22px;
   }
 
   .search-thumb {
@@ -516,10 +542,7 @@ a.search-row:hover {
   }
 
   .episode-row {
-    flex-wrap: wrap;
-  }
-
-  .episode-badge {
-    margin-left: 0;
+    gap: 8px;
+    padding: 9px 10px;
   }
 }

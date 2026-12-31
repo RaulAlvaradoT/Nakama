@@ -1,7 +1,9 @@
 import { Link, useParams } from "react-router-dom";
 import { useApp } from "../app/useApp";
+import BackButton from "../components/BackButton";
 import Cover from "../components/Cover";
 import EpisodeRow from "../components/EpisodeRow";
+import { PlayIcon } from "../components/Icons";
 import {
   episodeCountLabel,
   findArc,
@@ -43,54 +45,61 @@ export default function ArcScreen() {
 
   return (
     <section className="arc-page" aria-labelledby="arc-title">
-      <div className="arc-top">
-        <div className="arc-cover">
-          <Cover
-            sagaSlug={saga.slug}
-            alt={`Portada de ${saga.title}`}
-            className="arc-cover-img"
-            sizes="(max-width: 900px) 100vw, 46vw"
-            priority
-          />
-        </div>
-        <div className="arc-info">
-          <Link className="back-link" to={`/saga/${saga.slug}`}>
-            ← {saga.title}
-          </Link>
-          <p className="eyebrow">ARCO · {statusLabel(arc.status)}</p>
-          <h1 id="arc-title">{arc.title}</h1>
-          <p className="arc-meta">
-            {episodeCountLabel(arc.episodes.length)} · {watched} vistos
-          </p>
-          {arc.description && <p className="arc-description">{arc.description}</p>}
-          {target ? (
-            <Link className="btn btn-primary" to={`/ver/${target.episodeKey}`}>
-              {actionLabel}
-            </Link>
-          ) : (
-            <button type="button" className="btn btn-primary" disabled>
-              {actionLabel}
-            </button>
-          )}
-        </div>
+      <div className="arc-topbar">
+        <BackButton to={`/saga/${saga.slug}`} label={`Volver a ${saga.title}`} />
+        <h1 id="arc-title">{arc.title}</h1>
       </div>
 
-      <div className="episodes-section">
-        <div className="section-head">
-          <h2>Episodios</h2>
-          <span className="muted">
-            {watched} vistos · {arc.episodes.length} en total
-          </span>
-        </div>
-        <div className="episode-list">
-          {arc.episodes.map((episode) => (
-            <EpisodeRow
-              key={episode.episodeKey}
-              episode={episode}
-              progress={progress[episode.episodeKey]}
+      <div className="arc-layout">
+        <div className="arc-detail-panel">
+          <div className="arc-cover">
+            <Cover
+              sagaSlug={saga.slug}
+              alt={`Portada de ${saga.title}`}
+              className="arc-cover-img"
+              sizes="(max-width: 900px) 100vw, 58vw"
+              priority
             />
-          ))}
+          </div>
+          <div className="arc-info">
+            <p className="eyebrow">
+              {saga.title} · {statusLabel(arc.status)}
+            </p>
+            <p className="arc-meta">
+              {episodeCountLabel(arc.episodes.length)} · {watched} vistos
+            </p>
+            {arc.description && <p className="arc-description">{arc.description}</p>}
+            {target ? (
+              <Link className="btn btn-primary" to={`/ver/${target.episodeKey}`}>
+                <PlayIcon />
+                {actionLabel}
+              </Link>
+            ) : (
+              <button type="button" className="btn btn-primary" disabled>
+                <PlayIcon />
+                {actionLabel}
+              </button>
+            )}
+          </div>
         </div>
+
+        <aside className="arc-episodes-panel" aria-label="Episodios">
+          <div className="episodes-head">
+            <h2>Episodios</h2>
+            <span className="muted">
+              {watched} vistos · {arc.episodes.length} en total
+            </span>
+          </div>
+          <div className="episode-list">
+            {arc.episodes.map((episode) => (
+              <EpisodeRow
+                key={episode.episodeKey}
+                episode={episode}
+                progress={progress[episode.episodeKey]}
+              />
+            ))}
+          </div>
+        </aside>
       </div>
     </section>
   );

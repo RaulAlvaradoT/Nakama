@@ -88,11 +88,19 @@ describe("SagaScreen", () => {
     expect(heroImage?.getAttribute("srcset")).toContain("/covers/public_saga_east_blue.webp 800w");
     expect(screen.getByText(/8 arcos/)).toBeInTheDocument();
 
+    const back = screen.getByRole("link", { name: "Volver al inicio" });
+    expect(back).toHaveAttribute("href", "/");
+    expect(back.querySelector("svg")).not.toBeNull();
+    expect(back.textContent?.trim()).toBe("");
+
     const cards = document.querySelectorAll(".arc-card");
     expect(cards).toHaveLength(8);
     for (const card of Array.from(cards)) {
       expect(card.tagName).toBe("A");
       expect(card.querySelector("img")).toBeNull();
+      expect(card.querySelector(".arc-card-index")).toBeNull();
+      expect(card.querySelector(".arc-card-arrow")).toBeNull();
+      expect(card.textContent).not.toMatch(/[←→›]/);
     }
     const romance = screen.getByRole("link", { name: /Romance Dawn/ });
     expect(romance).toHaveTextContent("4 episodios");

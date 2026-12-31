@@ -97,19 +97,26 @@ describe("ArcScreen", () => {
     renderApp(["/arco/romance-dawn"]);
 
     expect(await screen.findByRole("heading", { level: 1, name: "Romance Dawn" })).toBeInTheDocument();
+    const back = screen.getByRole("link", { name: "Volver a East Blue" });
+    expect(back).toHaveAttribute("href", "/saga/east-blue");
+    expect(back.querySelector("svg")).not.toBeNull();
+    expect(back.textContent?.trim()).toBe("");
+    expect(screen.getByRole("link", { name: /East Blue/ })).toBeInTheDocument();
     const cover = document.querySelector('img[src="/covers/public_saga_east_blue_large.webp"]');
     expect(cover).not.toBeNull();
     expect(cover?.getAttribute("src")).not.toContain("pub-cd22568b");
     expect(cover?.getAttribute("src")).not.toContain("Portadas");
-    expect(screen.getByRole("link", { name: /East Blue/ })).toBeInTheDocument();
     expect(screen.getByText(/Luffy conoce a Shanks/)).toBeInTheDocument();
     expect(screen.getByText("17:57")).toBeInTheDocument();
     expect(screen.getByText("20:59")).toBeInTheDocument();
     expect(screen.getByText("28:40")).toBeInTheDocument();
     expect(screen.getByText("18:03")).toBeInTheDocument();
+    expect(document.querySelector(".arc-layout .arc-detail-panel")).not.toBeNull();
+    expect(document.querySelector(".arc-layout .arc-episodes-panel")).not.toBeNull();
 
     const play = screen.getByRole("link", { name: "Reproducir" });
     expect(play).toHaveAttribute("href", "/ver/romance-dawn-01");
+    expect(play.querySelector("svg")).not.toBeNull();
   });
 
   it("con progreso no visto de más de 5 s muestra Reanudar al episodio correcto y En curso", async () => {

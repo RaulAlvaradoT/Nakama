@@ -17,7 +17,7 @@ export default function SagaCard({ saga }: SagaCardProps) {
           <img
             src={normal}
             srcSet={large ? `${normal} 800w, ${large} 1600w` : undefined}
-            sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 30vw"
+            sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 30vw"
             width={1600}
             height={900}
             loading="lazy"
@@ -29,13 +29,12 @@ export default function SagaCard({ saga }: SagaCardProps) {
             <span>{saga.title}</span>
           </div>
         )}
-        <span className="saga-card-shade" aria-hidden="true" />
       </div>
-      <div className="saga-card-body">
+      <div className="saga-card-meta-row">
         <h3>{saga.title}</h3>
-        <p>
+        <span>
           {arcCountLabel(saga.arcCount)} · {episodeCountLabel(saga.episodeCount)}
-        </p>
+        </span>
       </div>
     </Link>
   );

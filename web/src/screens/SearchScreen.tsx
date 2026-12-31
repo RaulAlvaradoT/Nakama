@@ -35,7 +35,6 @@ export default function SearchScreen() {
   return (
     <section className="search-page" aria-labelledby="search-title">
       <header className="screen-head">
-        <p className="eyebrow">CATÁLOGO COMPLETO</p>
         <h1 id="search-title">Buscar</h1>
       </header>
 

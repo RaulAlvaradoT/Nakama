@@ -31,7 +31,7 @@ npx wrangler dev --port 8787
 npm run dev
 ```
 
-`npm run dev` ejecuta antes `sync-assets`, que copia a `web/public/` las portadas públicas, avatares, la fuente Bebas Neue y los iconos desde Android/marca. Esas carpetas se ignoran en Git.
+`npm run dev` ejecuta antes `sync-assets`, que copia a `web/public/` las portadas públicas, avatares, la fuente Bebas Neue, el logo (`logo_nakama.png` → `/brand/logo.png`) y los iconos desde Android/marca. Esas carpetas se ignoran en Git. El Worker sirve `/brand/logo.png` como ruta pública para que la pantalla de PIN muestre el logo.
 
 Para probar la puerta completa (Worker sirviendo `dist/`):
 

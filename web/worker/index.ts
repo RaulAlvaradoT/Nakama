@@ -163,6 +163,20 @@ export default {
       });
     }
 
+    if (path === "/brand/logo.png") {
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return methodNotAllowed("GET, HEAD");
+      }
+      const asset = await env.ASSETS.fetch(request);
+      const headers = new Headers(asset.headers);
+      applySecurityHeaders(headers);
+      headers.set("Cache-Control", "public, max-age=86400");
+      return new Response(request.method === "HEAD" ? null : asset.body, {
+        status: asset.status,
+        headers,
+      });
+    }
+
     if (path === "/api/login") return handleLogin(request, env);
     if (path === "/api/logout") return handleLogout(request);
 

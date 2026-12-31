@@ -162,6 +162,11 @@ describe("PlayerScreen", () => {
     expect(video).toHaveAttribute("crossorigin", "anonymous");
     expect(video).toHaveAttribute("controls");
     expect(video).toHaveAttribute("preload", "metadata");
+    const back = screen.getByRole("link", { name: "Volver a Romance Dawn" });
+    expect(back).toHaveAttribute("href", "/arco/romance-dawn");
+    expect(back.querySelector("svg")).not.toBeNull();
+    expect(back.textContent?.trim()).toBe("");
+    expect(screen.queryByRole("link", { name: "Ajustes" })).not.toBeInTheDocument();
 
     expect(screen.getByRole("button", { name: "Sub ES · 1080p" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Sub ES · 720p" })).toHaveAttribute("aria-pressed", "false");

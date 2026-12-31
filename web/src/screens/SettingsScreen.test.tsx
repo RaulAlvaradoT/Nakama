@@ -43,7 +43,7 @@ beforeEach(() => {
 });
 
 describe("SettingsScreen", () => {
-  it("muestra el perfil activo y la versión del catálogo", () => {
+  it("muestra el perfil activo, la versión del catálogo, secciones y el enlace Buscar", () => {
     render(
       <MemoryRouter>
         <SettingsScreen />
@@ -51,6 +51,13 @@ describe("SettingsScreen", () => {
     );
     expect(screen.getByText("Amigo")).toBeInTheDocument();
     expect(screen.getByText("v-abc123")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Ajustes" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Perfil" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Catálogo" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Progreso" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sesión" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Buscar" })).toHaveAttribute("href", "/buscar");
+    expect(screen.getByRole("link", { name: "Cambiar" })).toHaveAttribute("href", "/perfiles");
     expect(screen.getByText("Datos guardados solo en este dispositivo.")).toBeInTheDocument();
   });
 

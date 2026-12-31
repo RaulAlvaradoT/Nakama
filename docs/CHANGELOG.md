@@ -1,5 +1,14 @@
 # Cambios
 
+## Web 1.0.2
+
+- Rediseño UX/UI de la web alineado con la app Android en escritorio y móvil: paleta y tipografía de la app, layout a ancho completo con margen fluido, hero a sangre, botones sólidos/outline de radio 10 px y tarjetas de saga sin contenedor.
+- Logo de Nakama (`logo_nakama.png`) en la puerta de PIN, perfiles, barra superior y estados de carga/error; nueva ruta pública `/brand/logo.png` servida por el Worker con caché y cabeceras de seguridad.
+- Barra superior sin botón Buscar (solo logo, avatar y engrane de Ajustes); Buscar pasa a Ajustes. Se quitó el aviso “Acceso privado con PIN” de perfiles.
+- Flechas Unicode reemplazadas por iconos SVG (atrás, ajustes, reproducir); tarjetas de arco sin índice ni flecha; pantalla de arco en dos columnas como la app (episodios + detalle) y detalle primero en móvil.
+- Perfiles en cuadrícula 4/2 columnas; el editor de perfil solo permite elegir avatar (sin selector de color) y conserva el color heredado o por defecto.
+- Sagas y arcos en 3/2/1 columnas; reproductor sin barra superior y con escenario ajustado a la ventana.
+
 ## Web 1.0.1
 
 - Reproducción web corregida: Pixeldrain bloquea hotlinking desde navegadores (`Sec-Fetch-Site: cross-site`) y desde Cloudflare Workers (`CF-Worker`).

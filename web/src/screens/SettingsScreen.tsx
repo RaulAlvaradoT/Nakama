@@ -13,92 +13,108 @@ export default function SettingsScreen() {
   return (
     <section className="settings-page" aria-labelledby="settings-title">
       <header className="screen-head">
-        <p className="eyebrow">TU CUENTA LOCAL</p>
         <h1 id="settings-title">Ajustes</h1>
       </header>
 
-      <article className="settings-card settings-profile">
-        <ProfileAvatar profile={activeProfile} size="md" />
-        <div className="settings-profile-text">
-          <p className="eyebrow">PERFIL</p>
-          <h2>{activeProfile.displayName}</h2>
-          <p className="muted">Tu progreso se guarda en este perfil</p>
-        </div>
-        <Link className="btn btn-ghost" to="/perfiles">
-          Cambiar
-        </Link>
-      </article>
-
-      <article className="settings-card">
-        <h2>Catálogo</h2>
-        <dl className="settings-list">
-          <div>
-            <dt>Versión</dt>
-            <dd>{catalog.version}</dd>
+      <section className="settings-section">
+        <h2 className="settings-section-title">Perfil</h2>
+        <article className="settings-card settings-profile">
+          <ProfileAvatar profile={activeProfile} size="md" />
+          <div className="settings-profile-text">
+            <h2>{activeProfile.displayName}</h2>
+            <p className="muted">Tu progreso se guarda en este perfil</p>
           </div>
-          <div>
-            <dt>Actualizado</dt>
-            <dd>{catalog.generatedAt ?? "—"}</dd>
-          </div>
-        </dl>
-      </article>
+          <Link className="btn btn-ghost" to="/perfiles">
+            Cambiar
+          </Link>
+        </article>
+      </section>
 
-      <article className="settings-card">
-        <h2>Progreso</h2>
-        <p className="muted">Borra el punto donde te quedaste y el historial de este perfil.</p>
-        {confirmingClear ? (
-          <div className="confirm-box" role="group" aria-label="Confirmar borrar progreso">
-            <p>¿Borrar el progreso de {activeProfile.displayName}?</p>
-            <div className="button-row">
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() => setConfirmingClear(false)}
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                className="btn btn-danger"
-                onClick={() => {
-                  clearProgress();
-                  setConfirmingClear(false);
-                }}
-              >
-                Sí, borrar
-              </button>
+      <section className="settings-section">
+        <h2 className="settings-section-title">Catálogo</h2>
+        <article className="settings-card">
+          <dl className="settings-list">
+            <div>
+              <dt>Versión</dt>
+              <dd>{catalog.version}</dd>
             </div>
+            <div>
+              <dt>Actualizado</dt>
+              <dd>{catalog.generatedAt ?? "—"}</dd>
+            </div>
+          </dl>
+          <div className="settings-actions">
+            <Link className="btn btn-ghost" to="/buscar">
+              Buscar
+            </Link>
           </div>
-        ) : (
+        </article>
+      </section>
+
+      <section className="settings-section">
+        <h2 className="settings-section-title">Progreso</h2>
+        <article className="settings-card">
+          <p className="muted">
+            Borra el punto donde te quedaste y el historial de este perfil.
+          </p>
+          {confirmingClear ? (
+            <div className="confirm-box" role="group" aria-label="Confirmar borrar progreso">
+              <p>¿Borrar el progreso de {activeProfile.displayName}?</p>
+              <div className="button-row">
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => setConfirmingClear(false)}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  onClick={() => {
+                    clearProgress();
+                    setConfirmingClear(false);
+                  }}
+                >
+                  Sí, borrar
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => setConfirmingClear(true)}
+            >
+              Borrar progreso
+            </button>
+          )}
+        </article>
+      </section>
+
+      <section className="settings-section">
+        <h2 className="settings-section-title">Sesión</h2>
+        <article className="settings-card">
+          <p className="muted">Al cerrar sesión tendrás que introducir el PIN otra vez.</p>
+          {logoutError && (
+            <p className="form-error" role="alert">
+              {logoutError}
+            </p>
+          )}
           <button
             type="button"
-            className="btn btn-ghost"
-            onClick={() => setConfirmingClear(true)}
+            className="btn btn-danger"
+            onClick={() => {
+              setLogoutError(null);
+              logout().catch(() =>
+                setLogoutError("No se pudo cerrar sesión. Inténtalo de nuevo."),
+              );
+            }}
           >
-            Borrar progreso
+            Cerrar sesión
           </button>
-        )}
-      </article>
-
-      <article className="settings-card">
-        <h2>Sesión</h2>
-        <p className="muted">Al cerrar sesión tendrás que introducir el PIN otra vez.</p>
-        {logoutError && (
-          <p className="form-error" role="alert">
-            {logoutError}
-          </p>
-        )}
-        <button
-          type="button"
-          className="btn btn-danger"
-          onClick={() => {
-            setLogoutError(null);
-            logout().catch(() => setLogoutError("No se pudo cerrar sesión. Inténtalo de nuevo."));
-          }}
-        >
-          Cerrar sesión
-        </button>
-      </article>
+        </article>
+      </section>
 
       <p className="settings-note">Datos guardados solo en este dispositivo.</p>
     </section>

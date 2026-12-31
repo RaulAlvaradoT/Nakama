@@ -10,6 +10,9 @@ describe("renderGatePage", () => {
     expect(html).toContain('maxlength="8"');
     expect(html).toContain('inputmode="numeric"');
     expect(html).toContain('nonce="abc123"');
+    expect(html).toContain("/brand/logo.png");
+    expect(html).toContain('class="gate-logo"');
+    expect(html).toContain("Acceso privado");
     expect(html).toContain("/api/login");
     expect(html).toContain("location.reload()");
     expect(html).not.toContain("http://");

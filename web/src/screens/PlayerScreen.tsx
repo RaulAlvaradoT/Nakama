@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type SyntheticEvent 
 import { Link, useParams } from "react-router-dom";
 import { useApp } from "../app/useApp";
 import SourcePicker from "../components/SourcePicker";
+import BackButton from "../components/BackButton";
 import { sagaCoverUrl } from "../lib/assets";
 import {
   bestSource,
@@ -60,9 +61,7 @@ function PlayerTop({
 }) {
   return (
     <div className="player-top">
-      <Link className="back-link" to={`/arco/${arc.slug}`}>
-        ← {arc.title}
-      </Link>
+      <BackButton to={`/arco/${arc.slug}`} label={`Volver a ${arc.title}`} />
       <div className="player-heading">
         <p className="eyebrow">
           {saga.title} · EPISODIO {String(episode.number).padStart(2, "0")}

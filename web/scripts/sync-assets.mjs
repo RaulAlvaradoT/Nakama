@@ -50,6 +50,10 @@ copyFile(
   path.join(publicDir, "fonts", "bebas-neue.ttf"),
 );
 copyFile(
+  path.join(drawableDir, "logo_nakama.png"),
+  path.join(publicDir, "brand", "logo.png"),
+);
+copyFile(
   path.join(brandDir, "icon-192.png"),
   path.join(publicDir, "icons", "icon-192.png"),
 );
@@ -59,5 +63,5 @@ copyFile(
 );
 
 console.log(
-  `sync-assets: ${covers} portadas, ${avatars} avatares, fuente e iconos copiados a web/public`,
+  `sync-assets: ${covers} portadas, ${avatars} avatares, fuente, logo e iconos copiados a web/public`,
 );

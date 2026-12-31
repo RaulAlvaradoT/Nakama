@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import { useApp } from "../app/useApp";
 import SagaCard from "../components/SagaCard";
+import { PlayIcon } from "../components/Icons";
 import { sagaCoverUrl } from "../lib/assets";
-import { formatClock } from "../lib/catalog";
+import { formatDuration } from "../lib/catalog";
 import { continueWatching } from "../lib/progress";
 
 export default function HomeScreen() {
@@ -40,15 +41,28 @@ export default function HomeScreen() {
               <p className="eyebrow">
                 CONTINUAR VIENDO · EPISODIO {continueItem.episode.number}
               </p>
-              <h1 id="hero-title">{continueItem.episode.title}</h1>
+              <h1 id="hero-title">{continueItem.arc.title}</h1>
               <p className="hero-meta">
-                {continueItem.arc.title} · {formatClock(continueItem.positionMs)}
+                <span>{continueItem.episode.title}</span>
+                <span> · {formatDuration(continueItem.episode.durationSeconds)}</span>
               </p>
+              {continueItem.progress.durationMs > 0 && (
+                <progress
+                  className="hero-progress"
+                  value={Math.min(
+                    continueItem.positionMs,
+                    continueItem.progress.durationMs,
+                  )}
+                  max={continueItem.progress.durationMs}
+                  aria-label="Progreso del episodio"
+                />
+              )}
               <div className="hero-actions">
                 <Link
                   className="btn btn-primary"
                   to={`/ver/${continueItem.episode.episodeKey}`}
                 >
+                  <PlayIcon />
                   Reanudar
                 </Link>
                 <Link className="btn btn-ghost" to={`/arco/${continueItem.arc.slug}`}>
@@ -75,11 +89,7 @@ export default function HomeScreen() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="sagas-title">
-        <div className="section-head">
-          <h2 id="sagas-title">Sagas</h2>
-          <span className="muted">{sagas.length} sagas</span>
-        </div>
+      <section className="saga-grid-section" aria-label="Sagas">
         <div className="saga-grid">
           {sagas.map((saga) => (
             <SagaCard key={saga.slug} saga={saga} />

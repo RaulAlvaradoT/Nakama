@@ -53,17 +53,28 @@ export function renderGatePage(nonce: string): string {
   }
   .shell { width: min(100%, 430px); position: relative; z-index: 1; }
   .panel {
-    padding: 34px 28px 28px;
-    border-radius: 20px;
+    padding: 30px 28px 26px;
+    border-radius: 18px;
     border: 1px solid rgba(244, 240, 232, 0.12);
     background: linear-gradient(160deg, rgba(23, 28, 36, 0.94), rgba(13, 16, 21, 0.97));
     box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    text-align: center;
+  }
+  .gate-logo {
+    display: block;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 14px;
+    border-radius: 18px;
+    object-fit: cover;
+    border: 1px solid rgba(244, 240, 232, 0.14);
   }
   .brand {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 10px;
-    margin-bottom: 22px;
+    margin-bottom: 14px;
     color: var(--cyan);
     font-size: 11px;
     font-weight: 700;
@@ -94,7 +105,7 @@ export function renderGatePage(nonce: string): string {
     grid-template-columns: repeat(8, 1fr);
     gap: 8px;
     padding: 14px 12px;
-    border-radius: 12px;
+    border-radius: 10px;
     border: 1px solid rgba(244, 240, 232, 0.14);
     background: #0a0d12;
   }
@@ -133,7 +144,7 @@ export function renderGatePage(nonce: string): string {
   }
   .key {
     min-height: 52px;
-    border-radius: 12px;
+    border-radius: 10px;
     border: 1px solid rgba(244, 240, 232, 0.12);
     background: var(--surface-2);
     color: var(--text);
@@ -172,6 +183,7 @@ export function renderGatePage(nonce: string): string {
 <body>
 <main class="shell">
   <section class="panel" aria-labelledby="gate-title">
+    <img class="gate-logo" src="/brand/logo.png" alt="" width="72" height="72">
     <div class="brand">Acceso privado</div>
     <h1 id="gate-title">Nakama</h1>
     <p class="hint">Introduce el PIN de 8 dígitos que te compartieron.</p>

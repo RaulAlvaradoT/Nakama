@@ -17,11 +17,16 @@
   --gold: #f6c453;
   --text: #f4f0e8;
   --muted: #9aa3af;
-  --green: #86efac;
-  --line: rgba(244, 240, 232, 0.11);
-  --line-strong: rgba(244, 240, 232, 0.2);
+  --green: #3ddc97;
+  --line: rgba(244, 240, 232, 0.09);
+  --line-strong: rgba(244, 240, 232, 0.22);
   --display: "Bebas Neue", "Arial Narrow", Impact, sans-serif;
   --sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --radius: 16px;
+  --gutter: clamp(16px, 2.5vw, 48px);
+  --radius-sm: 8px;
+  --radius-btn: 10px;
+  --radius: 12px;
+  --radius-lg: 18px;
   --shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+  --topbar-h: 58px;
 }

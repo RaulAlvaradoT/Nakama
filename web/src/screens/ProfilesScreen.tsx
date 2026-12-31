@@ -19,36 +19,56 @@ export default function ProfilesScreen() {
     <main className="profiles-screen">
       <div className="profiles-glow" aria-hidden="true" />
       <header className="profiles-header">
-        <p className="brand-wordmark">NAKAMA</p>
+        <img
+          className="profiles-logo"
+          src="/brand/logo.png"
+          alt="Nakama"
+          width={86}
+          height={86}
+        />
         <h1>¿Quién está viendo?</h1>
-        <p className="muted">
-          Elige tu perfil o crea uno nuevo. El progreso se guarda solo en este dispositivo.
-        </p>
       </header>
 
       <section className="profiles-grid" aria-label="Perfiles">
-        {state.profiles.map((profile) => (
-          <article className="profile-card" key={profile.id}>
-            <button
-              type="button"
-              className="profile-card-main"
-              onClick={() => {
-                selectProfile(profile.id);
-                navigate("/");
-              }}
+        {state.profiles.map((profile) => {
+          const active = profile.id === state.activeProfileId;
+          return (
+            <article
+              className={`profile-card${active ? " is-active" : ""}`}
+              key={profile.id}
             >
-              <ProfileAvatar profile={profile} size="lg" />
-              <span className="profile-card-name">{profile.displayName}</span>
-            </button>
-            <button
-              type="button"
-              className="profile-card-edit"
-              onClick={() => setEditing({ mode: "edit", profile })}
-            >
-              Editar perfil
-            </button>
-          </article>
-        ))}
+              <button
+                type="button"
+                className="profile-card-main"
+                aria-label={profile.displayName}
+                onClick={() => {
+                  selectProfile(profile.id);
+                  navigate("/");
+                }}
+              >
+                <span className="profile-avatar-wrap">
+                  <ProfileAvatar profile={profile} size="lg" />
+                  {active && (
+                    <span className="profile-active-check" aria-hidden="true">
+                      ✓
+                    </span>
+                  )}
+                </span>
+                <span className="profile-card-name">{profile.displayName}</span>
+                <span className="profile-card-sub">
+                  {active ? "Última sesión" : "Toca para entrar"}
+                </span>
+              </button>
+              <button
+                type="button"
+                className="profile-card-edit"
+                onClick={() => setEditing({ mode: "edit", profile })}
+              >
+                Editar perfil
+              </button>
+            </article>
+          );
+        })}
 
         <button
           type="button"
@@ -62,8 +82,6 @@ export default function ProfilesScreen() {
           <span className="profile-card-sub">Crea uno nuevo</span>
         </button>
       </section>
-
-      <p className="profiles-foot">Acceso privado con PIN</p>
 
       {editing?.mode === "create" && (
         <ProfileEditorDialog

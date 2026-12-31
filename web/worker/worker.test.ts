@@ -136,6 +136,42 @@ describe("puerta de acceso", () => {
     expect(assets.fetch).not.toHaveBeenCalled();
   });
 
+  it("GET y HEAD /brand/logo.png son públicos con caché y cabeceras de seguridad, sin tocar R2", async () => {
+    const { env, assets } = makeEnv();
+    const fetchMock = mockR2(new Response("{}"));
+    const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
+    assets.fetch.mockResolvedValueOnce(
+      new Response(png, { status: 200, headers: { "Content-Type": "image/png" } }),
+    );
+    const response = await worker.fetch(request("/brand/logo.png"), env);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe("image/png");
+    expect(response.headers.get("Cache-Control")).toBe("public, max-age=86400");
+    expect(response.headers.get("X-Robots-Tag")).toBe(NOINDEX_VALUE);
+    expect(response.headers.get("Content-Security-Policy")).toBe(APP_CSP);
+    expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(assets.fetch).toHaveBeenCalledTimes(1);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    assets.fetch.mockResolvedValueOnce(
+      new Response(png, { status: 200, headers: { "Content-Type": "image/png" } }),
+    );
+    const head = await worker.fetch(request("/brand/logo.png", { method: "HEAD" }), env);
+    expect(head.status).toBe(200);
+    expect(head.headers.get("Cache-Control")).toBe("public, max-age=86400");
+    expect(await head.text()).toBe("");
+    expect(assets.fetch).toHaveBeenCalledTimes(2);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("POST /brand/logo.png devuelve 405 con Allow GET, HEAD", async () => {
+    const { env, assets } = makeEnv();
+    const response = await worker.fetch(request("/brand/logo.png", { method: "POST" }), env);
+    expect(response.status).toBe(405);
+    expect(response.headers.get("Allow")).toBe("GET, HEAD");
+    expect(assets.fetch).not.toHaveBeenCalled();
+  });
+
   it("POST /api/logout limpia la cookie y responde 204 con y sin cookie", async () => {
     const { env } = makeEnv();
     const variants: Array<Record<string, string>> = [{}, { Cookie: await cookieHeader() }];
@@ -167,6 +203,7 @@ describe("configuración de secretos", () => {
       const fetchMock = mockR2(new Response("{}"));
       const requests = [
         request("/"),
+        request("/brand/logo.png"),
         request("/api/catalog", { headers: { Cookie: `${SESSION_COOKIE}=9999999999.AAAA` } }),
         loginRequest(PIN),
         request("/robots.txt"),
