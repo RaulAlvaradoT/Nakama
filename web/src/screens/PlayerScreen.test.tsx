@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { renderApp } from "../test/render";
 import { STORAGE_KEY, emptyWebState, type WebState } from "../lib/state";
+import { STREAM_PROXY_BASE } from "../../shared/stream";
 import { makeArc, makeCatalog, makeEpisode, makeProgress, makeSaga, makeSource } from "../test/fixtures";
 import type { Catalog } from "../types/catalog";
 
@@ -157,7 +158,8 @@ describe("PlayerScreen", () => {
     const video = await findVideo();
 
     expect(video).toHaveAttribute("poster", "/covers/public_saga_east_blue_large.webp");
-    expect(video).toHaveAttribute("src", "https://pixeldrain.com/api/file/sub1080");
+    expect(video).toHaveAttribute("src", `${STREAM_PROXY_BASE}/api/stream/sub1080`);
+    expect(video).toHaveAttribute("crossorigin", "anonymous");
     expect(video).toHaveAttribute("controls");
     expect(video).toHaveAttribute("preload", "metadata");
 
@@ -173,7 +175,7 @@ describe("PlayerScreen", () => {
     const video = await findVideo();
 
     fireEvent.click(screen.getByRole("button", { name: "Dub ES · 1080p" }));
-    expect(video).toHaveAttribute("src", "https://pixeldrain.com/api/file/dub1080");
+    expect(video).toHaveAttribute("src", `${STREAM_PROXY_BASE}/api/stream/dub1080`);
     expect(screen.getByRole("button", { name: "Dub ES · 1080p" })).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -293,19 +295,19 @@ describe("PlayerScreen", () => {
     const video = await findVideo();
 
     fireMedia(video, "error");
-    expect(video).toHaveAttribute("src", "https://pixeldrain.com/api/file/sub720");
+    expect(video).toHaveAttribute("src", `${STREAM_PROXY_BASE}/api/stream/sub720`);
     expect(screen.getByRole("status")).toHaveTextContent(
       "Calidad no disponible. Probando Sub ES · 720p…",
     );
 
     fireMedia(video, "error");
-    expect(video).toHaveAttribute("src", "https://pixeldrain.com/api/file/dub1080");
+    expect(video).toHaveAttribute("src", `${STREAM_PROXY_BASE}/api/stream/dub1080`);
     expect(screen.getByRole("status")).toHaveTextContent(
       "Calidad no disponible. Probando Dub ES · 1080p…",
     );
 
     fireMedia(video, "error");
-    expect(video).toHaveAttribute("src", "https://pixeldrain.com/api/file/dub480");
+    expect(video).toHaveAttribute("src", `${STREAM_PROXY_BASE}/api/stream/dub480`);
     expect(screen.getByRole("status")).toHaveTextContent(
       "Calidad no disponible. Probando Dub ES · 480p…",
     );
@@ -384,7 +386,7 @@ describe("PlayerScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Dub ES · 1080p" }));
     media.time = 0;
     fireMedia(video, "error");
-    expect(video).toHaveAttribute("src", "https://pixeldrain.com/api/file/dub480");
+    expect(video).toHaveAttribute("src", `${STREAM_PROXY_BASE}/api/stream/dub480`);
     fireMedia(video, "loadedmetadata");
     expect(media.time).toBe(40);
   });

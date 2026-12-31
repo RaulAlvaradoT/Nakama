@@ -4,6 +4,8 @@ server/node_modules/
 scripts/node_modules/
 web/node_modules/
 web/.wrangler/
+stream-proxy/node_modules/
+stream-proxy/.vercel/
 
 # Web
 web/dist/

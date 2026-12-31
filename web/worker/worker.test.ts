@@ -10,6 +10,7 @@ import {
   type AuthSecrets,
 } from "./auth";
 import { APP_CSP, NOINDEX_VALUE } from "./http";
+import { STREAM_PROXY_BASE } from "../shared/stream";
 import type { Env } from "./types";
 
 const PIN = "12345678";
@@ -373,6 +374,13 @@ describe("catálogo", () => {
     );
     expect(response.status).toBe(502);
     expect(await response.json()).toEqual({ error: "catalog_unavailable" });
+  });
+});
+
+describe("streaming de vídeo", () => {
+  it("la CSP de la app permite medios same-origin y el proxy de Vercel, no Pixeldrain directo", () => {
+    expect(APP_CSP).toContain(`media-src 'self' ${STREAM_PROXY_BASE}`);
+    expect(APP_CSP).not.toContain("pixeldrain");
   });
 });
 

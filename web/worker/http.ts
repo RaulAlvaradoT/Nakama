@@ -1,3 +1,5 @@
+import { STREAM_PROXY_BASE } from "../shared/stream";
+
 export const NOINDEX_VALUE = "noindex, nofollow, noarchive, nosnippet, noimageindex";
 
 export const APP_CSP = [
@@ -5,7 +7,7 @@ export const APP_CSP = [
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self' data: blob:",
-  "media-src https://pixeldrain.com",
+  `media-src 'self' ${STREAM_PROXY_BASE}`,
   "font-src 'self'",
   "connect-src 'self'",
   "manifest-src 'self'",

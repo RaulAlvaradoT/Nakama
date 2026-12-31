@@ -10,6 +10,7 @@ import {
   nextAvailableEpisode,
   sortedSources,
   sourceLabel,
+  streamUrl,
 } from "../lib/catalog";
 import type { Arc, Catalog, Episode, Saga } from "../types/catalog";
 import NotFoundScreen from "./NotFoundScreen";
@@ -334,10 +335,11 @@ function PlayerView({ catalog, saga, arc, episode }: PlayerRouteProps) {
           ref={handleVideoRef}
           className="player-video"
           controls
+          crossOrigin="anonymous"
           playsInline
           preload="metadata"
           poster={poster}
-          src={source.url}
+          src={streamUrl(source)}
           aria-label={episodeLabel}
           onLoadedMetadata={handleLoadedMetadata}
           onTimeUpdate={handleTimeUpdate}

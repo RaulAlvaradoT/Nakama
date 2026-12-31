@@ -1,5 +1,8 @@
 import type { ArcRef, Catalog, Episode, EpisodeRef, Saga, Source } from "../types/catalog";
 import type { ProgressItem } from "./state";
+import { STREAM_PROXY_BASE } from "../../shared/stream";
+
+export { STREAM_PROXY_BASE };
 
 export type SearchFilter = "all" | "pending" | "watched" | "available";
 
@@ -66,6 +69,17 @@ export function sortedSources(episode: Episode): Source[] {
 
 export function bestSource(episode: Episode): Source | null {
   return sortedSources(episode)[0] ?? null;
+}
+
+export function streamUrl(source: Source): string {
+  if (source.provider === "pixeldrain") {
+    const explicit =
+      source.fileId && /^[A-Za-z0-9]+$/.test(source.fileId) ? source.fileId : null;
+    const derived = source.url.match(/\/api\/file\/([A-Za-z0-9]+)/)?.[1] ?? null;
+    const fileId = explicit ?? derived;
+    if (fileId) return `${STREAM_PROXY_BASE}/api/stream/${fileId}`;
+  }
+  return source.url;
 }
 
 export function sourceLabel(source: Source): string {

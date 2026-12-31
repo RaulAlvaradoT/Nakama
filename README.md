@@ -33,6 +33,7 @@ Los APK firmados se publican en [GitHub Releases](https://github.com/RaulAlvarad
 android/          App Android (Kotlin + Jetpack Compose + Media3)
 server/           API Node/Express + PostgreSQL
 web/              Web pública (React/Vite + Cloudflare Worker con puerta PIN)
+stream-proxy/     Proxy de vídeo en Vercel (Range + CORS para Pixeldrain)
 scripts/          Extracción y publicación del catálogo
 data/             Catálogo semilla y estadísticas
 assets/source/    Arte fuente (avatares, portadas, botones, marca)

@@ -204,7 +204,19 @@ Publicar `public-catalog.json` en R2 (necesario para que `/api/catalog` responda
 
 Rotar el PIN: generar un nuevo `ACCESS_PIN_HASH` y `SESSION_SECRET`, actualizar ambos secretos y redesplegar/reiniciar. Las cookies anteriores quedan invalidadas.
 
-Límites: Workers Free incluye 100.000 peticiones/día por cuenta; como la puerta intercepta todo, cuentan HTML, JS, CSS, portadas y `/api/catalog`. El vídeo va directo de Pixeldrain y no cuenta. Si se supera el límite diario, la web falla hasta las 00:00 UTC sin cargos automáticos. La puerta protege la web, pero no oculta `catalog.json` ni los enlaces públicos de R2/Pixeldrain.
+Límites: Workers Free incluye 100.000 peticiones/día por cuenta; como la puerta intercepta todo, cuentan HTML, JS, CSS, portadas y `/api/catalog`. El vídeo se reproduce a través del proxy `stream-proxy/` en Vercel y no cuenta para Workers. Si se supera el límite diario de Workers, la web falla hasta las 00:00 UTC sin cargos automáticos. La puerta protege la web, pero no oculta `catalog.json` ni los enlaces públicos de R2/Pixeldrain.
+
+### Proxy de vídeo (Vercel)
+
+Pixeldrain bloquea el hotlinking desde navegadores (`Sec-Fetch-Site: cross-site`) y desde Cloudflare Workers (cabecera `CF-Worker`), así que la web reproduce mediante un proxy mínimo en Vercel:
+
+- Código: `stream-proxy/` (Vercel Function Node.js `api/stream/[id].js` → `lib/stream.mjs`).
+- URL de producción: `https://stream-proxy-ten.vercel.app/api/stream/<fileId>`.
+- CORS permitido solo para `https://nakama.raulalvaradot.com`, `https://nakama-web.ingraulalvarado.workers.dev`, `http://localhost:5173` y `http://127.0.0.1:5173`.
+- `web/shared/stream.ts` define `STREAM_PROXY_BASE`; la SPA y la CSP del Worker lo importan. Si cambia la URL del proxy, actualiza ese archivo y redespliega `web`.
+- Probar: `cd stream-proxy; npm test`.
+- Desplegar: `cd stream-proxy; npx vercel deploy --prod --yes` (requiere `npx vercel login`).
+- Límites Hobby: ~100 GB de transferencia/mes, funciones de hasta 300 s y respuestas en streaming sin el límite de 4,5 MB; si se excede el cupo Vercel puede pausar el proyecto, sin cargos automáticos.
 
 ## Railway
 

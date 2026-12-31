@@ -1,5 +1,12 @@
 # Cambios
 
+## Web 1.0.1
+
+- Reproducción web corregida: Pixeldrain bloquea hotlinking desde navegadores (`Sec-Fetch-Site: cross-site`) y desde Cloudflare Workers (`CF-Worker`).
+- Nuevo proxy de vídeo mínimo en Vercel (`stream-proxy/`): `/api/stream/<fileId>` reenvía `Range` a Pixeldrain y responde 200/206/416 con CORS limitado a los orígenes de Nakama. Desplegado en `https://stream-proxy-ten.vercel.app`.
+- El reproductor usa `<video crossorigin="anonymous">` y `web/shared/stream.ts` (`STREAM_PROXY_BASE`); la CSP del Worker permite `media-src 'self' https://stream-proxy-ten.vercel.app`.
+- Documentación de pruebas, despliegue y límites del proxy en `stream-proxy/README.md`, `web/README.md`, `docs/SETUP.md` y `docs/TESTING.md`.
+
 ## Web 1.0.0
 
 - Nueva versión web pública en `web/` con React + TypeScript + Vite y Cloudflare Workers.

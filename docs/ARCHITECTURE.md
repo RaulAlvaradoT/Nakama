@@ -155,9 +155,10 @@ ui/
 
 ## Web pública
 
-- Carpeta `web/`: SPA React + TypeScript + Vite servida por un Cloudflare Worker con static assets (`run_worker_first: true`). El despliegue es gratuito (Workers Free, 100.000 peticiones/día); el vídeo se carga directo desde Pixeldrain y no pasa por Cloudflare.
+- Carpeta `web/`: SPA React + TypeScript + Vite servida por un Cloudflare Worker con static assets (`run_worker_first: true`). El despliegue es gratuito (Workers Free, 100.000 peticiones/día). El vídeo se reproduce a través de un proxy pequeño en Vercel (`stream-proxy/`) porque Pixeldrain bloquea hotlinking desde navegadores y Workers; el vídeo no pasa por Cloudflare.
 - **Puerta PIN (`web/worker/`)**: `ACCESS_PIN_HASH` (SHA-256 hex de 64 caracteres del PIN de 8 dígitos) y `SESSION_SECRET` (mínimo 32 caracteres) son secretos de Cloudflare; nunca están en Git. Si faltan o son inválidos, el Worker responde `500` JSON `server_misconfigured` con cabeceras de seguridad en todas las rutas (falla cerrado). El login (`POST /api/login`) valida en tiempo constante, crea una cookie `nakama_session` firmada con HMAC (`HttpOnly`, `Secure`, `SameSite=Lax`, 30 días; `Secure` se omite en HTTP local) y aplica rate limit de 5 intentos/minuto por IP con el binding `LOGIN_RATE_LIMITER`. Rotar cualquiera de los dos secretos invalida las sesiones.
 - **Rutas protegidas**: sin cookie válida, `/api/*` responde 401 JSON y el resto devuelve la pantalla de PIN autogenerada (HTML/CSS/JS con nonce por request). Con cookie, `/api/catalog` descarga `public-catalog.json` de R2 y el resto se sirve con `env.ASSETS.fetch`.
+- **Proxy de vídeo (`stream-proxy/`)**: Vercel Function Node.js (`api/stream/[id].js` → `/api/stream/<fileId>`) que reenvía `Range` a Pixeldrain y devuelve 200/206/416 con CORS limitado a `https://nakama.raulalvaradot.com`, `https://nakama-web.ingraulalvarado.workers.dev` y localhost de desarrollo. `web/shared/stream.ts` fija `STREAM_PROXY_BASE=https://stream-proxy-ten.vercel.app`; el reproductor usa `<video crossOrigin="anonymous">` y el Worker permite `media-src 'self' https://stream-proxy-ten.vercel.app` en la CSP. Plan Hobby gratuito (límite de transferencia mensual).
 - **Sin SEO**: todas las respuestas llevan `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, HSTS, `Permissions-Policy` cerrada y CSP estricta; la app no usa atributos `style` inline. `robots.txt` responde `Disallow: /`; no hay sitemap, Open Graph ni Twitter cards; previews de Workers desactivados.
 - **SPA (`web/src/`)**: rutas hash (`#/perfiles`, `#/`, `#/saga/:slug`, `#/arco/:slug`, `#/ver/:episodeKey`, `#/buscar`, `#/ajustes`); catálogo validado con Zod; portadas públicas copiadas por `web/scripts/sync-assets.mjs`; arcos solo texto y portada de arco = portada pública de su saga; reproductor HTML5 con selector de fuentes, reanudar, guardado cada 5 s/pausa/fin/página oculta, `ended` marca visto y ofrece siguiente episodio, error de vídeo prueba la siguiente fuente.
 - **Datos locales**: `localStorage` clave `nakama.web.v1` con perfiles y progreso por perfil; sin sincronización ni modo dueño/editor. Sin service worker para no dejar copias offline detrás del PIN.
@@ -195,7 +196,7 @@ Tablas: `sagas`, `arcs`, `episodes`, `sources`, `profiles`, `progress`, `setting
 
 ## Recursos y costos
 
-- La versión web usa Cloudflare Workers Free (100.000 peticiones/día; vídeo directo de Pixeldrain), R2 para `public-catalog.json` y sin backend en tiempo de ejecución.
+- La versión web usa Cloudflare Workers Free (100.000 peticiones/día), el proxy gratuito de Vercel para el vídeo (`stream-proxy-ten.vercel.app`), R2 para `public-catalog.json` y sin backend propio en tiempo de ejecución.
 - La app no pide el catálogo a Railway al arrancar: usa R2 y el catálogo local.
 - Las portadas se sirven desde R2 y quedan en la caché de disco de Coil.
 - El catálogo y los perfiles se sincronizan como máximo una vez al día; las acciones manuales de Ajustes fuerza la sincronización.

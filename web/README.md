@@ -4,11 +4,14 @@ Versión web pública de Nakama para ver One Pace desde el navegador (móvil, es
 
 El acceso está protegido con un **PIN compartido de 8 dígitos** validado en un Cloudflare Worker. La web no aparece en buscadores (`noindex` + `robots.txt`) y no incluye modo dueño, editor, sincronización ni service worker offline.
 
+El vídeo se reproduce mediante un proxy mínimo en Vercel (`stream-proxy/` en la raíz del repo) porque Pixeldrain bloquea el hotlinking directo desde navegadores y desde Cloudflare Workers.
+
 ## Requisitos
 
 - Node.js 20 o superior y npm.
 - Cuenta de Cloudflare con Workers activados (el plan Free es suficiente; no requiere plan de pago).
 - Acceso a publicación en R2 para `public-catalog.json` (editor Android o `scripts/publish-catalog.js`).
+- Cuenta de Vercel (plan Hobby gratuito) para el proxy de vídeo `stream-proxy/`.
 - Wrangler se instala como dependencia de desarrollo (`npx wrangler ...`).
 
 ## Desarrollo
@@ -124,15 +127,26 @@ Después configura los secretos `ACCESS_PIN_HASH` y `SESSION_SECRET` en el Worke
 ### Límites gratuitos
 
 - Workers Free: 100.000 peticiones al día por cuenta. Como la puerta usa `run_worker_first: true`, **todas** las peticiones a la web (HTML, JS, CSS, portadas y `/api/catalog`) cuentan para ese límite.
-- El vídeo se carga directo desde Pixeldrain y no pasa por Cloudflare, así que no cuenta.
+- El vídeo pasa por el proxy de Vercel (`stream-proxy/`), no por Cloudflare, así que no cuenta para Workers; el plan Hobby de Vercel tiene su propio cupo (~100 GB/mes) y puede pausarse si se excede, sin cargos automáticos.
 - Si se supera el límite diario, las peticiones fallan hasta el reinicio diario (00:00 UTC); no hay cargos automáticos.
 - R2: el catálogo y las portadas personales existentes siguen en el plan gratuito de R2; la web no usa portadas personales.
+
+## Proxy de vídeo (Vercel)
+
+Pixeldrain bloquea hotlinking desde navegadores (`Sec-Fetch-Site: cross-site`) y desde Cloudflare Workers (`CF-Worker`). Por eso el reproductor pide los vídeos a `https://stream-proxy-ten.vercel.app/api/stream/<fileId>`, un proxy mínimo en `stream-proxy/`:
+
+- `stream-proxy/lib/stream.mjs`: valida el id, reenvía `Range` a Pixeldrain y devuelve 200/206/416 con `Access-Control-Allow-Origin` solo para `https://nakama.raulalvaradot.com`, `https://nakama-web.ingraulalvarado.workers.dev` y localhost de desarrollo.
+- `web/shared/stream.ts`: `STREAM_PROXY_BASE` compartido por la SPA y la CSP del Worker (`media-src 'self' https://stream-proxy-ten.vercel.app`). Si cambia la URL del proxy, actualiza este archivo y redespliega `web`.
+- El `<video>` usa `crossOrigin="anonymous"`.
+- Probar: `cd stream-proxy; npm test`. Desplegar: `cd stream-proxy; npx vercel deploy --prod --yes` (tras `npx vercel login`).
+- Plan Hobby gratuito: ~100 GB de transferencia al mes, funciones de hasta 300 s y respuestas en streaming sin el límite de 4,5 MB; si se excede el cupo Vercel puede pausar el proyecto, sin cargos automáticos.
 
 ## Estructura
 
 ```text
 web/
   worker/          Worker: puerta PIN, sesión, login/logout, rate limit, /api/catalog
+  shared/stream.ts URL del proxy de vídeo compartida con la CSP del Worker
   src/             SPA React + TypeScript + Vite
     types/         Schema Zod del catálogo
     lib/           Selectores, progreso, perfiles, storage, assets, API

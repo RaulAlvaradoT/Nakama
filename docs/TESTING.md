@@ -152,7 +152,8 @@
 - [ ] Rotar `ACCESS_PIN_HASH`/`SESSION_SECRET` y redesplegar invalida la sesión anterior.
 - [ ] La web muestra el catálogo real: sagas con portadas públicas, arcos solo texto y detalle de arco con la portada de su saga.
 - [ ] Búsqueda: filtros Todo/Pendientes/Vistos/Disponibles, sin resultados y ayuda con consulta vacía.
-- [ ] Reproductor: reproduce un episodio real de Pixeldrain, selector de fuentes funciona, reanudar desde el último minuto guardado, guardar cada 5 s/pausa, marcar visto al terminar y ofrecer siguiente episodio.
+- [ ] Reproductor: reproduce un episodio real vía el proxy de Vercel (`https://stream-proxy-ten.vercel.app/api/stream/<fileId>` responde 206 con CORS), el selector de fuentes funciona, reanudar desde el último minuto guardado, guardar cada 5 s/pausa, marcar visto al terminar y ofrecer siguiente episodio.
+- [ ] El proxy rechaza un `Origin` no permitido con 403 y no expone cabeceras CORS; el `<video>` usa `crossorigin="anonymous"` y la CSP permite `media-src` del proxy.
 - [ ] Si una fuente falla, prueba la siguiente y avisa; si fallan todas muestra error con enlace al arco.
 - [ ] Episodio sin fuentes muestra “Próximamente” sin reproductor; episodio/slug inexistente muestra “No encontrado”.
 - [ ] Crear, editar y eliminar perfil funciona; el progreso se guarda por perfil y eliminar un perfil borra su progreso.

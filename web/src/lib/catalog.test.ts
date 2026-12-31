@@ -17,8 +17,10 @@ import {
   searchCatalog,
   sortedSources,
   sourceLabel,
+  streamUrl,
   statusLabel,
 } from "./catalog";
+import { STREAM_PROXY_BASE } from "../../shared/stream";
 import { makeArc, makeCatalog, makeEpisode, makeProgress, makeSaga, makeSource } from "../test/fixtures";
 import type { ProgressItem } from "./state";
 
@@ -147,6 +149,36 @@ describe("fuentes", () => {
       "dub-1080p",
     ]);
     expect(sortedSources(makeEpisode({ sources: [] }))).toEqual([]);
+  });
+
+  it("streamUrl usa el proxy de Vercel para Pixeldrain y conserva URLs de otros proveedores", () => {
+    expect(
+      streamUrl(
+        makeSource({
+          provider: "pixeldrain",
+          fileId: "jjAv2tAf",
+          url: "https://pixeldrain.com/api/file/jjAv2tAf",
+        }),
+      ),
+    ).toBe(`${STREAM_PROXY_BASE}/api/stream/jjAv2tAf`);
+    expect(
+      streamUrl(
+        makeSource({
+          provider: "pixeldrain",
+          fileId: null,
+          url: "https://pixeldrain.com/api/file/abc123",
+        }),
+      ),
+    ).toBe(`${STREAM_PROXY_BASE}/api/stream/abc123`);
+    expect(
+      streamUrl(
+        makeSource({
+          provider: "otro",
+          fileId: null,
+          url: "https://example.com/video.mp4",
+        }),
+      ),
+    ).toBe("https://example.com/video.mp4");
   });
 
   it("sourceLabel une versión y calidad omitiendo partes vacías", () => {
