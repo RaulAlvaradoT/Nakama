@@ -2,6 +2,16 @@
 node_modules/
 server/node_modules/
 scripts/node_modules/
+web/node_modules/
+
+# Web
+web/dist/
+web/.dev.vars
+web/public/covers/
+web/public/avatars/
+web/public/fonts/
+web/public/icons/
+.superpowers/
 
 # Secretos y configuración local
 .env
