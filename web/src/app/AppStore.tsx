@@ -18,15 +18,30 @@ import {
   type ProfileInput,
   type WebState,
 } from "../lib/state";
-import { getBrowserStorage, loadWebState, saveWebState } from "../lib/storage";
+import { getBrowserStorage, loadWebStateWithStatus, saveWebState } from "../lib/storage";
+import { redirectTo } from "../lib/navigation";
 import type { Catalog } from "../types/catalog";
 import { AppContext, type AppContextValue } from "./useApp";
 
+const STORAGE_UNAVAILABLE_MESSAGE =
+  "No se pudo acceder al almacenamiento de este dispositivo; los cambios no se guardarán al recargar.";
+const CORRUPT_DATA_MESSAGE = "No se pudo leer el progreso guardado; se empezó de cero.";
+const SAVE_FAILED_MESSAGE =
+  "No se pudo guardar en este dispositivo; los cambios se perderán al recargar.";
+
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [storage] = useState<Storage | null>(() => getBrowserStorage());
-  const [state, setState] = useState<WebState>(() => loadWebState(storage));
+  const [boot] = useState(() => {
+    const storage = getBrowserStorage();
+    return { storage, loaded: loadWebStateWithStatus(storage) };
+  });
+  const storage = boot.storage;
+  const [state, setState] = useState<WebState>(boot.loaded.state);
   const stateRef = useRef(state);
-  const [storageWarning, setStorageWarning] = useState(false);
+  const [storageWarning, setStorageWarning] = useState<string | null>(() => {
+    if (boot.loaded.warning === "storage_unavailable") return STORAGE_UNAVAILABLE_MESSAGE;
+    if (boot.loaded.warning === "data_corrupt") return CORRUPT_DATA_MESSAGE;
+    return null;
+  });
 
   const [catalogStatus, setCatalogStatus] = useState<"loading" | "ready" | "error">(
     "loading",
@@ -41,10 +56,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
       stateRef.current = next;
       setState(next);
       const saved = saveWebState(storage, next);
-      if (!saved && storage !== null) setStorageWarning(true);
+      if (!saved) {
+        setStorageWarning((current) => current ?? SAVE_FAILED_MESSAGE);
+      }
     },
     [storage],
   );
+
+  const handleUnauthorized = useCallback(() => {
+    setCatalog(null);
+    setCatalogStatus("loading");
+    setCatalogError(null);
+    redirectTo("/");
+  }, []);
 
   const loadCatalog = useCallback(async () => {
     try {
@@ -53,7 +77,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setCatalogStatus("ready");
     } catch (error) {
       if (error instanceof UnauthorizedError) {
-        window.location.assign("/");
+        handleUnauthorized();
         return;
       }
       setCatalogStatus("error");
@@ -61,7 +85,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         error instanceof Error ? error.message : "No se pudo cargar el catálogo",
       );
     }
-  }, []);
+  }, [handleUnauthorized]);
 
   useEffect(() => {
     let cancelled = false;
@@ -74,7 +98,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       .catch((error: unknown) => {
         if (cancelled) return;
         if (error instanceof UnauthorizedError) {
-          window.location.assign("/");
+          handleUnauthorized();
           return;
         }
         setCatalogStatus("error");
@@ -85,7 +109,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [handleUnauthorized]);
 
   const retryCatalog = useCallback(() => {
     setCatalogStatus("loading");
@@ -142,7 +166,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!response.ok) {
       throw new Error("No se pudo cerrar sesión");
     }
-    window.location.assign("/");
+    redirectTo("/");
   }, []);
 
   const activeProfile = useMemo(() => selectActiveProfile(state), [state]);
@@ -185,7 +209,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       {children}
       {storageWarning && (
         <div className="storage-banner" role="status">
-          No se pudo guardar en este dispositivo; los cambios se perderán al recargar.
+          {storageWarning}
         </div>
       )}
     </AppContext.Provider>

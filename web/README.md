@@ -78,7 +78,7 @@ npx wrangler secret put ACCESS_PIN_HASH
 npx wrangler secret put SESSION_SECRET
 ```
 
-También pueden fijarse desde el dashboard del Worker.
+También pueden fijarse desde el dashboard del Worker. Si faltan o son inválidos (`ACCESS_PIN_HASH` no es SHA-256 hex de 64 caracteres o `SESSION_SECRET` tiene menos de 32 caracteres), el Worker falla cerrado: responde `500` JSON `{"error":"server_misconfigured"}` con cabeceras de seguridad en todas las rutas, sin servir la app, el catálogo ni la puerta.
 
 **Rotar el PIN:** genera un hash nuevo y un `SESSION_SECRET` nuevo, actualiza ambos secretos y vuelve a desplegar (o reinicia el Worker). Cambiar cualquiera de los dos invalida todas las cookies de sesión existentes; los amigos tendrán que introducir el PIN nuevo.
 

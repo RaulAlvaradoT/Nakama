@@ -182,8 +182,9 @@ npx wrangler secret put SESSION_SECRET
 ```
 
 - `ACCESS_PIN_HASH`: SHA-256 hex del PIN compartido de 8 dígitos.
-- `SESSION_SECRET`: 64 caracteres hex aleatorios para firmar cookies.
+- `SESSION_SECRET`: mínimo 32 caracteres aleatorios (se recomienda 64 hex) para firmar cookies.
 - `R2_PUBLIC_BASE` ya está como variable en `web/wrangler.jsonc`.
+- Si faltan o son inválidos, el Worker falla cerrado con `500` JSON `server_misconfigured` y cabeceras de seguridad en todas las rutas, sin servir app ni catálogo.
 - No guardes el PIN ni los secretos en Git ni los compartas por chat.
 
 Despliegue:

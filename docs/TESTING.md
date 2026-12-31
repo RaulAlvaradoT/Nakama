@@ -146,6 +146,7 @@
 - [ ] Sin cookie, `/` muestra solo la pantalla de PIN; `/api/catalog` responde 401 y no se sirve el bundle ni portadas.
 - [ ] `GET /robots.txt` responde `User-agent: *` + `Disallow: /`; todas las respuestas llevan `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex`, CSP estricta y `Referrer-Policy: no-referrer`.
 - [ ] PIN incorrecto muestra “PIN incorrecto” sin entrar; probar muchos intentos seguidos muestra el aviso de demasiados intentos (429) y no permite entrar.
+- [ ] Si faltan o son inválidos `ACCESS_PIN_HASH`/`SESSION_SECRET`, todas las rutas responden `500` JSON `server_misconfigured` con `X-Robots-Tag` (falla cerrado).
 - [ ] PIN correcto de 8 dígitos entra, crea cookie de 30 días y conserva el hash profundo (`#/arco/...`) tras el login.
 - [ ] Recargar con sesión válida mantiene el acceso; cerrar sesión desde Ajustes vuelve a la puerta y bloquea `/api/catalog`.
 - [ ] Rotar `ACCESS_PIN_HASH`/`SESSION_SECRET` y redesplegar invalida la sesión anterior.
@@ -159,3 +160,5 @@
 - [ ] Layout responsive en móvil y escritorio; foco visible con teclado; sin errores en consola.
 - [ ] Manifest e iconos cargan; no hay service worker ni caché offline.
 - [ ] En producción, `public-catalog.json` existe en R2 y no contiene portadas personales.
+- [ ] `localStorage` corrupto o bloqueado: la app arranca vacía y muestra el aviso correspondiente.
+- [ ] Si se sale del reproductor o se cambia de fuente antes de `loadedmetadata`, no se sobrescribe con 0 la posición de reanudar guardada.

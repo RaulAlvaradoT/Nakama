@@ -13,6 +13,17 @@ import { applySecurityHeaders, gateCsp, jsonResponse } from "./http";
 import type { Env } from "./types";
 
 const MAX_LOGIN_BODY_BYTES = 1024;
+const PIN_HASH_PATTERN = /^[0-9a-f]{64}$/i;
+const MIN_SESSION_SECRET_LENGTH = 32;
+
+function secretsConfigError(env: Env): boolean {
+  return (
+    typeof env.ACCESS_PIN_HASH !== "string" ||
+    !PIN_HASH_PATTERN.test(env.ACCESS_PIN_HASH) ||
+    typeof env.SESSION_SECRET !== "string" ||
+    env.SESSION_SECRET.trim().length < MIN_SESSION_SECRET_LENGTH
+  );
+}
 
 function nowSeconds(): number {
   return Math.floor(Date.now() / 1000);
@@ -131,6 +142,9 @@ async function handleCatalog(env: Env): Promise<Response> {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    if (secretsConfigError(env)) {
+      return jsonResponse({ error: "server_misconfigured" }, 500);
+    }
     const url = new URL(request.url);
     const path = url.pathname;
 

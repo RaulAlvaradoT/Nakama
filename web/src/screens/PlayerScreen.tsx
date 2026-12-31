@@ -129,6 +129,7 @@ function PlayerView({ catalog, saga, arc, episode }: PlayerRouteProps) {
   const endedRef = useRef(false);
   const pendingSeekRef = useRef<number | null>(null);
   const resumeAppliedRef = useRef(false);
+  const metadataReadyRef = useRef(false);
   const noticeTimerRef = useRef<number | null>(null);
 
   const showNotice = useCallback((text: string) => {
@@ -145,7 +146,7 @@ function PlayerView({ catalog, saga, arc, episode }: PlayerRouteProps) {
   const saveProgress = useCallback(
     (watchedOverride?: boolean) => {
       const video = videoRef.current;
-      if (!video) return;
+      if (!video || !metadataReadyRef.current) return;
       const current = Number.isFinite(video.currentTime) ? video.currentTime : 0;
       const durationSeconds =
         Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
@@ -195,28 +196,40 @@ function PlayerView({ catalog, saga, arc, episode }: PlayerRouteProps) {
       Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
 
     if (pendingSeekRef.current !== null) {
+      if (durationSeconds <= 0) return;
       const requested = pendingSeekRef.current;
       pendingSeekRef.current = null;
-      const target =
-        durationSeconds > 0 ? Math.min(requested, durationSeconds * 0.95) : requested;
+      const target = Math.min(requested, durationSeconds * 0.95);
       video.currentTime = target;
       lastSavedSecondsRef.current = target;
+      metadataReadyRef.current = true;
+      resumeAppliedRef.current = true;
       return;
     }
 
-    if (resumeAppliedRef.current) return;
-    resumeAppliedRef.current = true;
+    if (resumeAppliedRef.current) {
+      if (durationSeconds > 0) metadataReadyRef.current = true;
+      return;
+    }
 
     const item = initialProgressRef.current;
-    if (!item || item.watched || item.positionMs <= 5000) {
+    const shouldResume =
+      item !== undefined && !item.watched && item.positionMs > 5000;
+
+    if (!shouldResume) {
+      resumeAppliedRef.current = true;
+      metadataReadyRef.current = true;
       lastSavedSecondsRef.current = 0;
       return;
     }
+
     if (durationSeconds <= 0) return;
 
     const target = Math.min(item.positionMs / 1000, durationSeconds * 0.95);
     video.currentTime = target;
     lastSavedSecondsRef.current = target;
+    resumeAppliedRef.current = true;
+    metadataReadyRef.current = true;
   }
 
   function handleTimeUpdate(event: SyntheticEvent<HTMLVideoElement>) {
@@ -228,21 +241,26 @@ function PlayerView({ catalog, saga, arc, episode }: PlayerRouteProps) {
 
   function handleEnded() {
     endedRef.current = true;
+    metadataReadyRef.current = true;
     saveProgress(true);
     setFinished(true);
   }
 
   function handleError() {
+    const video = videoRef.current;
+    const current =
+      video !== null && Number.isFinite(video.currentTime) ? video.currentTime : 0;
+    const canSaveCurrent = metadataReadyRef.current && current > 0;
+    if (canSaveCurrent) {
+      saveProgress();
+      if (pendingSeekRef.current === null) pendingSeekRef.current = current;
+    } else if (pendingSeekRef.current === null && lastSavedSecondsRef.current > 0) {
+      pendingSeekRef.current = lastSavedSecondsRef.current;
+    }
+    metadataReadyRef.current = false;
+
     const nextIndex = sourceIndex + 1;
     if (nextIndex < sources.length) {
-      const video = videoRef.current;
-      if (
-        resumeAppliedRef.current &&
-        video !== null &&
-        Number.isFinite(video.currentTime)
-      ) {
-        pendingSeekRef.current = video.currentTime;
-      }
       setSourceIndex(nextIndex);
       setFatalError(false);
       showNotice(
@@ -261,12 +279,12 @@ function PlayerView({ catalog, saga, arc, episode }: PlayerRouteProps) {
   function handleSelectSource(index: number) {
     if (index === sourceIndex) return;
     const video = videoRef.current;
-    if (
-      resumeAppliedRef.current &&
-      video !== null &&
-      Number.isFinite(video.currentTime)
-    ) {
-      pendingSeekRef.current = video.currentTime;
+    if (metadataReadyRef.current && video !== null) {
+      if (Number.isFinite(video.currentTime)) {
+        saveProgress();
+        pendingSeekRef.current = video.currentTime;
+      }
+      metadataReadyRef.current = false;
     }
     setSourceIndex(index);
     setFatalError(false);

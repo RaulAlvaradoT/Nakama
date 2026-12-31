@@ -21,18 +21,34 @@ export const webStateSchema = z.object({
   progress: z.record(z.string(), z.record(z.string(), progressItemSchema)),
 });
 
-export function loadWebState(storage: Storage | null): WebState {
-  if (!storage) return emptyWebState();
+export type StorageLoadWarning = "storage_unavailable" | "data_corrupt";
+
+export interface LoadedWebState {
+  state: WebState;
+  warning: StorageLoadWarning | null;
+}
+
+export function loadWebStateWithStatus(storage: Storage | null): LoadedWebState {
+  if (!storage) return { state: emptyWebState(), warning: "storage_unavailable" };
+  let raw: string | null;
   try {
-    const raw = storage.getItem(STORAGE_KEY);
-    if (!raw) return emptyWebState();
+    raw = storage.getItem(STORAGE_KEY);
+  } catch {
+    return { state: emptyWebState(), warning: "storage_unavailable" };
+  }
+  if (!raw) return { state: emptyWebState(), warning: null };
+  try {
     const parsed: unknown = JSON.parse(raw);
     const result = webStateSchema.safeParse(parsed);
-    if (!result.success) return emptyWebState();
-    return result.data;
+    if (!result.success) return { state: emptyWebState(), warning: "data_corrupt" };
+    return { state: result.data, warning: null };
   } catch {
-    return emptyWebState();
+    return { state: emptyWebState(), warning: "data_corrupt" };
   }
+}
+
+export function loadWebState(storage: Storage | null): WebState {
+  return loadWebStateWithStatus(storage).state;
 }
 
 export function saveWebState(storage: Storage | null, state: WebState): boolean {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadWebState, saveWebState, webStateSchema } from "./storage";
+import { loadWebState, loadWebStateWithStatus, saveWebState, webStateSchema } from "./storage";
 import { STORAGE_KEY, emptyWebState, type WebState } from "./state";
 import { makeState } from "../test/fixtures";
 
@@ -48,6 +48,41 @@ describe("almacenamiento local", () => {
     expect(saveWebState(storage, state)).toBe(true);
     expect(loadWebState(storage)).toEqual(state);
     expect(() => webStateSchema.parse(state)).not.toThrow();
+  });
+
+  it("informa si el almacenamiento no está disponible o los datos están corruptos", () => {
+    expect(loadWebStateWithStatus(null)).toEqual({
+      state: emptyWebState(),
+      warning: "storage_unavailable",
+    });
+    const throwing = {
+      ...memoryStorage(),
+      getItem: () => {
+        throw new Error("blocked");
+      },
+    };
+    expect(loadWebStateWithStatus(throwing)).toEqual({
+      state: emptyWebState(),
+      warning: "storage_unavailable",
+    });
+    expect(loadWebStateWithStatus(memoryStorage())).toEqual({
+      state: emptyWebState(),
+      warning: null,
+    });
+    expect(loadWebStateWithStatus(memoryStorage({ [STORAGE_KEY]: "{" }))).toEqual({
+      state: emptyWebState(),
+      warning: "data_corrupt",
+    });
+    expect(
+      loadWebStateWithStatus(
+        memoryStorage({ [STORAGE_KEY]: JSON.stringify({ profiles: "no" }) }),
+      ),
+    ).toEqual({ state: emptyWebState(), warning: "data_corrupt" });
+    const valid = makeState();
+    expect(loadWebStateWithStatus(memoryStorage({ [STORAGE_KEY]: JSON.stringify(valid) }))).toEqual({
+      state: valid,
+      warning: null,
+    });
   });
 
   it("no lanza si el storage falla y devuelve false", () => {

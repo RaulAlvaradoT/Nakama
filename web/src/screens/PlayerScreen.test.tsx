@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { renderApp } from "../test/render";
 import { STORAGE_KEY, emptyWebState, type WebState } from "../lib/state";
 import { makeArc, makeCatalog, makeEpisode, makeProgress, makeSaga, makeSource } from "../test/fixtures";
@@ -228,6 +228,7 @@ describe("PlayerScreen", () => {
     renderApp(["/ver/rd-01"]);
     const video = await findVideo();
     const media = setupVideo(video, 100);
+    fireMedia(video, "loadedmetadata");
 
     fireMedia(video, "timeupdate");
     expect(readProgress("rd-01")).toBeUndefined();
@@ -335,14 +336,56 @@ describe("PlayerScreen", () => {
     expect(await screen.findByRole("heading", { name: "No encontrado" })).toBeInTheDocument();
   });
 
-  it("al desmontar guarda la posición actual", async () => {
+  it("al desmontar guarda la posición actual tras cargar metadatos", async () => {
     seedState();
     const view = renderApp(["/ver/rd-01"]);
     const video = await findVideo();
     const media = setupVideo(video, 100);
-    await waitFor(() => expect(video).toBeInTheDocument());
+    fireMedia(video, "loadedmetadata");
     media.time = 33;
     view.unmount();
     expect(readProgress("rd-01")).toMatchObject({ positionMs: 33_000, watched: false });
+  });
+
+  it("al desmontar antes de loadedmetadata conserva el progreso guardado", async () => {
+    seedState({
+      "rd-01": makeProgress({ positionMs: 60_000, durationMs: 100_000, watched: false, updatedAt: 1 }),
+    });
+    const view = renderApp(["/ver/rd-01"]);
+    await findVideo();
+    view.unmount();
+    expect(readProgress("rd-01")).toMatchObject({
+      positionMs: 60_000,
+      watched: false,
+      updatedAt: 1,
+    });
+  });
+
+  it("cambiar de fuente y desmontar antes de loadedmetadata conserva la posición", async () => {
+    seedState();
+    const view = renderApp(["/ver/rd-01"]);
+    const video = await findVideo();
+    const media = setupVideo(video, 100);
+    fireMedia(video, "loadedmetadata");
+    media.time = 40;
+    fireEvent.click(screen.getByRole("button", { name: "Dub ES · 1080p" }));
+    media.time = 0;
+    view.unmount();
+    expect(readProgress("rd-01")).toMatchObject({ positionMs: 40_000 });
+  });
+
+  it("si la fuente nueva falla antes de cargar, el siguiente fallback conserva la posición", async () => {
+    seedState();
+    renderApp(["/ver/rd-01"]);
+    const video = await findVideo();
+    const media = setupVideo(video, 100);
+    fireMedia(video, "loadedmetadata");
+    media.time = 40;
+    fireEvent.click(screen.getByRole("button", { name: "Dub ES · 1080p" }));
+    media.time = 0;
+    fireMedia(video, "error");
+    expect(video).toHaveAttribute("src", "https://pixeldrain.com/api/file/dub480");
+    fireMedia(video, "loadedmetadata");
+    expect(media.time).toBe(40);
   });
 });

@@ -153,6 +153,49 @@ describe("puerta de acceso", () => {
   });
 });
 
+describe("configuración de secretos", () => {
+  it("responde 500 JSON con cabeceras si los secretos faltan o son inválidos, sin tocar ASSETS ni R2", async () => {
+    const brokenCases: Array<[string, Partial<Env>]> = [
+      ["ACCESS_PIN_HASH vacío", { ACCESS_PIN_HASH: "" }],
+      ["ACCESS_PIN_HASH inválido", { ACCESS_PIN_HASH: "abc" }],
+      ["SESSION_SECRET vacío", { SESSION_SECRET: "" }],
+      ["SESSION_SECRET corto", { SESSION_SECRET: "corto" }],
+    ];
+    for (const [label, override] of brokenCases) {
+      const { env, assets, limiter } = makeEnv(override);
+      const fetchMock = mockR2(new Response("{}"));
+      const requests = [
+        request("/"),
+        request("/api/catalog", { headers: { Cookie: `${SESSION_COOKIE}=9999999999.AAAA` } }),
+        loginRequest(PIN),
+        request("/robots.txt"),
+        request("/api/logout", { method: "POST" }),
+      ];
+      for (const req of requests) {
+        const response = await worker.fetch(req, env);
+        expect(response.status, label).toBe(500);
+        expect(await response.json(), label).toEqual({ error: "server_misconfigured" });
+        expect(response.headers.get("X-Robots-Tag"), label).toBe(NOINDEX_VALUE);
+        expect(response.headers.get("Content-Type"), label).toContain("application/json");
+        expect(response.headers.get("Set-Cookie"), label).toBeNull();
+      }
+      expect(assets.fetch).not.toHaveBeenCalled();
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(limiter.limit).not.toHaveBeenCalled();
+    }
+
+    const base = makeEnv();
+    const missing = { ...base.env } as Partial<Env>;
+    delete missing.ACCESS_PIN_HASH;
+    delete missing.SESSION_SECRET;
+    const response = await worker.fetch(request("/"), missing as Env);
+    expect(response.status).toBe(500);
+    expect(await response.json()).toEqual({ error: "server_misconfigured" });
+    expect(response.headers.get("X-Robots-Tag")).toBe(NOINDEX_VALUE);
+    expect(base.assets.fetch).not.toHaveBeenCalled();
+  });
+});
+
 describe("login", () => {
   it("con PIN incorrecto responde 401 sin cookie y aplica rate limit por IP", async () => {
     const { env, limiter } = makeEnv();

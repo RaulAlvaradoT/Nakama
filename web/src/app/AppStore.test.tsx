@@ -5,6 +5,9 @@ import { useApp } from "./useApp";
 import { STORAGE_KEY, emptyWebState } from "../lib/state";
 import { makeCatalog } from "../test/fixtures";
 
+const redirectMock = vi.hoisted(() => vi.fn());
+vi.mock("../lib/navigation", () => ({ redirectTo: redirectMock }));
+
 function mockCatalogFetch(handler?: () => Promise<Response>) {
   const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     if (String(input) === "/api/catalog") {
@@ -52,6 +55,7 @@ function Probe() {
 
 beforeEach(() => {
   localStorage.clear();
+  redirectMock.mockReset();
 });
 
 afterEach(() => {
@@ -120,6 +124,72 @@ describe("AppProvider", () => {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
     expect(saved.profiles[0]).toMatchObject({ displayName: "Amigo", avatarKey: "luffy", color: "#E11D2E" });
     expect(saved.activeProfileId).toBe(saved.profiles[0].id);
+  });
+
+  it("avisa cuando localStorage no está disponible y arranca vacío", async () => {
+    mockCatalogFetch();
+    const spy = vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    try {
+      render(
+        <AppProvider>
+          <Probe />
+        </AppProvider>,
+      );
+      expect(await screen.findByRole("status")).toHaveTextContent(
+        /No se pudo acceder al almacenamiento/,
+      );
+      expect(screen.getByTestId("profile")).toHaveTextContent("sin-perfil");
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("avisa cuando el progreso guardado está corrupto y arranca vacío", async () => {
+    mockCatalogFetch();
+    localStorage.setItem(STORAGE_KEY, "{");
+    render(
+      <AppProvider>
+        <Probe />
+      </AppProvider>,
+    );
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      /No se pudo leer el progreso guardado/,
+    );
+    expect(screen.getByTestId("profile")).toHaveTextContent("sin-perfil");
+    fireEvent.click(screen.getByText("Crear"));
+    await waitFor(() => expect(screen.getByTestId("profiles")).toHaveTextContent("Amigo"));
+  });
+
+  it("con 401 redirige a la puerta y descarta el catálogo cargado", async () => {
+    let unauthorized = false;
+    mockCatalogFetch(async () => {
+      if (unauthorized) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), {
+          status: 401,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      return new Response(JSON.stringify(makeCatalog()), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+    render(
+      <AppProvider>
+        <Probe />
+      </AppProvider>,
+    );
+    expect(await screen.findByText("ready")).toBeInTheDocument();
+
+    unauthorized = true;
+    fireEvent.click(screen.getByText("Reintentar"));
+    await waitFor(() => expect(redirectMock).toHaveBeenCalledWith("/"));
+    await waitFor(() =>
+      expect(screen.getByTestId("version")).toHaveTextContent("sin-catalogo"),
+    );
+    expect(screen.getByTestId("status")).toHaveTextContent("loading");
   });
 
   it("guarda progreso por perfil y clearProgress borra solo el activo", async () => {
