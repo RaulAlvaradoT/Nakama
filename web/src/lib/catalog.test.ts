@@ -15,6 +15,7 @@ import {
   isPlayable,
   nextAvailableEpisode,
   searchCatalog,
+  sortedSources,
   sourceLabel,
   statusLabel,
 } from "./catalog";
@@ -128,6 +129,24 @@ describe("fuentes", () => {
     });
     expect(bestSource(episode)?.quality).toBe("720p");
     expect(bestSource(makeEpisode({ sources: [] }))).toBeNull();
+  });
+
+  it("sortedSources ordena sub antes que dub y calidades 1080p, 720p, 480p y otras", () => {
+    const episode = makeEpisode({
+      sources: [
+        makeSource({ quality: "1080p", version: "dub", versionLabel: "Dub ES" }),
+        makeSource({ quality: "480p", version: "sub" }),
+        makeSource({ quality: "720p", version: "sub" }),
+        makeSource({ quality: "1080p", version: "sub" }),
+      ],
+    });
+    expect(sortedSources(episode).map((source) => `${source.version}-${source.quality}`)).toEqual([
+      "sub-1080p",
+      "sub-720p",
+      "sub-480p",
+      "dub-1080p",
+    ]);
+    expect(sortedSources(makeEpisode({ sources: [] }))).toEqual([]);
   });
 
   it("sourceLabel une versión y calidad omitiendo partes vacías", () => {

@@ -60,9 +60,12 @@ function sourceRank(source: Source): number {
   return versionRank * 10 + qualityRank;
 }
 
+export function sortedSources(episode: Episode): Source[] {
+  return [...episode.sources].sort((a, b) => sourceRank(a) - sourceRank(b));
+}
+
 export function bestSource(episode: Episode): Source | null {
-  const sorted = [...episode.sources].sort((a, b) => sourceRank(a) - sourceRank(b));
-  return sorted[0] ?? null;
+  return sortedSources(episode)[0] ?? null;
 }
 
 export function sourceLabel(source: Source): string {

@@ -4,6 +4,7 @@ import ArcScreen from "./screens/ArcScreen";
 import HomeScreen from "./screens/HomeScreen";
 import NotFoundScreen from "./screens/NotFoundScreen";
 import ProfilesScreen from "./screens/ProfilesScreen";
+import PlayerScreen from "./screens/PlayerScreen";
 import SagaScreen from "./screens/SagaScreen";
 import SearchScreen from "./screens/SearchScreen";
 import SettingsScreen from "./screens/SettingsScreen";
@@ -18,6 +19,7 @@ export const routes: RouteObject[] = [
       { path: "saga/:slug", element: <SagaScreen /> },
       { path: "arco/:slug", element: <ArcScreen /> },
       { path: "buscar", element: <SearchScreen /> },
+      { path: "ver/:episodeKey", element: <PlayerScreen /> },
       { path: "ajustes", element: <SettingsScreen /> },
       { path: "*", element: <NotFoundScreen /> },
     ],
